@@ -23,44 +23,45 @@
     '.zs-x svg{width:22px;height:22px;stroke:var(--zs-ink);stroke-width:2;fill:none;stroke-linecap:round}',
     '.zs-segs{flex:1;display:flex;gap:3px;min-width:0}',
     '.zs-seg{flex:1;height:6px;border-radius:3px;background:var(--zs-line)}',
-    '.zs-seg.ok{background:var(--zs-ink)}.zs-seg.miss{background:var(--zs-red)}.zs-seg.cur{background:var(--zs-soft)}',
+    '.zs-seg.zs-ok{background:var(--zs-ink)}.zs-seg.zs-miss{background:var(--zs-red)}.zs-seg.zs-cur{background:var(--zs-soft)}',
     '.zs-xp{flex:none;min-width:44px;text-align:right;font-family:Lora,Georgia,serif;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--zs-ink)}',
     '.zs-main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 0;gap:10px}',
     '.zs-cap{font-size:13px;color:var(--zs-sub)}',
     '.zs-big{--n:2;font-weight:700;font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),96px);line-height:1.15;margin:8px 0;white-space:nowrap;word-break:keep-all;max-width:100%}',
     '.zs-big>span{display:block;white-space:nowrap}',
-    '.zs-big.boss{font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),84px)}',
+    '.zs-big.zs-boss{font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),84px)}',
     '.zs-py{font-family:Lora,Georgia,serif;font-size:22px;color:var(--zs-ink);overflow-wrap:anywhere}',
     '.zs-ru{font-size:20px;font-weight:500}',
     '.zs-ex{margin-top:14px;padding:14px 16px;border-top:1px solid var(--zs-line);border-bottom:1px solid var(--zs-line);width:100%;text-align:center;display:flex;flex-direction:column;gap:4px}',
     '.zs-expy{font-size:13px;color:var(--zs-sub);overflow-wrap:anywhere}',
+    '.zs-pyres{min-height:2.8em;line-height:1.4}',
     '.zs-ex .zs-hz{font-size:22px}.zs-ex b{color:var(--zs-red);font-weight:600}',
     '.zs-exru{font-size:14px;color:var(--zs-sub)}',
     '.zs-say{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--zs-ink);background:transparent;display:inline-flex;align-items:center;justify-content:center}',
     '.zs-say svg{width:22px;height:22px;stroke:var(--zs-ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}',
     '.zs-stage{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--zs-sub);margin-top:4px}',
-    '.zs-dots{display:inline-flex;gap:3px}.zs-dot{width:7px;height:7px;border-radius:50%;background:var(--zs-line)}.zs-dot.on{background:var(--zs-ink)}',
+    '.zs-dots{display:inline-flex;gap:3px}.zs-dot{width:7px;height:7px;border-radius:50%;background:var(--zs-line)}.zs-dot.zs-on{background:var(--zs-ink)}',
     '.zs-foot{position:sticky;bottom:0;z-index:1;flex:none;display:flex;gap:12px;background:var(--zs-bg);padding:12px 0 calc(16px + env(safe-area-inset-bottom,0px))}',
     '.zs .zs-btn{flex:1;min-height:56px;border-radius:12px;border:1.5px solid var(--zs-ink);background:transparent;color:var(--zs-ink);',
     'font-size:17px;font-weight:600;text-align:center;justify-content:center;align-items:center;display:inline-flex;padding:0 12px}',
-    '.zs .zs-btn.pri{background:var(--zs-ink);border-color:var(--zs-ink);color:var(--zs-bg)}',
-    '.zs .zs-btn.pri:disabled{background:transparent;border:1.5px solid var(--zs-line);color:var(--zs-mute)}',
+    '.zs .zs-btn.zs-pri{background:var(--zs-ink);border-color:var(--zs-ink);color:var(--zs-bg)}',
+    '.zs .zs-btn.zs-pri:disabled{background:transparent;border:1.5px solid var(--zs-line);color:var(--zs-mute)}',
     '.zs-seal{width:44px;height:44px;border:2px solid var(--zs-red);color:var(--zs-red);border-radius:8px;display:inline-flex;align-items:center;justify-content:center;font-size:24px;transform:rotate(-4deg)}',
     '.zs-bossh{display:flex;align-items:center;gap:12px;flex:1;min-width:0}',
     '.zs-bossh .zs-t,.zs-tt{font-family:Lora,Georgia,serif;font-size:17px;font-weight:600}',
     '.zs-bar{position:relative;height:8px;border-radius:4px;background:var(--zs-line);overflow:visible;width:100%}',
     '.zs-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--zs-ink)}',
-    '.zs-bar i.gain{background:var(--zs-red);border-radius:0 4px 4px 0}',
+    '.zs-bar i.zs-gain{background:var(--zs-red);border-radius:0 4px 4px 0}',
     '.zs-mark{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--zs-red)}',
     '.zs-marklbl{position:absolute;top:12px;transform:translateX(-50%);font-size:12px;color:var(--zs-red)}',
     '.zs-opts{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:8px}',
     '.zs .zs-opt{min-height:52px;width:100%;border-radius:12px;border:1.5px solid var(--zs-line);background:transparent;text-align:left;padding:10px 48px 10px 16px;font-size:17px;position:relative}',
     '.zs-opt .zs-hz{font-size:22px;white-space:nowrap}',
-    '.zs .zs-opt.right{background:var(--zs-ink);border-color:var(--zs-ink);color:var(--zs-bg)}',
-    '.zs .zs-opt.wrong{border:2px solid var(--zs-red);color:var(--zs-red)}',
-    '.zs .zs-opt:disabled:not(.right):not(.wrong){color:var(--zs-sub)}',
+    '.zs .zs-opt.zs-right{background:var(--zs-ink);border-color:var(--zs-ink);color:var(--zs-bg)}',
+    '.zs .zs-opt.zs-wrong{border:2px solid var(--zs-red);color:var(--zs-red)}',
+    '.zs .zs-opt:disabled:not(.zs-right):not(.zs-wrong){color:var(--zs-sub)}',
     '.zs-opt .zs-ic{position:absolute;right:14px;top:50%;margin-top:-11px;width:22px;height:22px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}',
-    '.zs-opt.right .zs-ic{stroke:var(--zs-bg)}.zs-opt.wrong .zs-ic{stroke:var(--zs-red)}',
+    '.zs-opt.zs-right .zs-ic{stroke:var(--zs-bg)}.zs-opt.zs-wrong .zs-ic{stroke:var(--zs-red)}',
     '.zs-listen{flex:none;width:112px;height:112px;border-radius:50%;border:0;background:var(--zs-ink);display:flex;align-items:center;justify-content:center}',
     '.zs-listen svg{width:44px;height:44px;stroke:var(--zs-bg);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}',
     '.zs .zs-slow{min-height:44px;border:1px solid var(--zs-soft);border-radius:999px;background:transparent;padding:0 18px;font-size:14px}',
@@ -71,10 +72,10 @@
     '.zs .zs-tb{min-height:56px;border-radius:10px;border:1.5px solid var(--zs-line);background:transparent;display:flex;align-items:center;justify-content:center}',
     '.zs-tb svg{width:40px;height:28px}',
     '.zs .zs-tb[aria-pressed="true"]{background:var(--zs-ink);border-color:var(--zs-ink)}',
-    '.zs .zs-tb.right{background:var(--zs-ink);border:1.5px solid var(--zs-ink)}',
-    '.zs .zs-tb.wrong{background:transparent;border:2px solid var(--zs-red)}',
+    '.zs .zs-tb.zs-right{background:var(--zs-ink);border:1.5px solid var(--zs-ink)}',
+    '.zs .zs-tb.zs-wrong{background:transparent;border:2px solid var(--zs-red)}',
     '.zs-streak{flex:none;display:flex;gap:3px;align-items:center}',
-    '.zs-sd{width:8px;height:8px;border-radius:50%;border:1px solid var(--zs-soft)}.zs-sd.on{background:var(--zs-ink);border-color:var(--zs-ink)}',
+    '.zs-sd{width:8px;height:8px;border-radius:50%;border:1px solid var(--zs-soft)}.zs-sd.zs-on{background:var(--zs-ink);border-color:var(--zs-ink)}',
     '.zs-res{flex:1 0 auto;display:flex;flex-direction:column;gap:18px;padding:28px 0 12px}',
     '.zs-resxp{font-family:Lora,Georgia,serif;font-size:48px;font-weight:700;line-height:1.1;color:var(--zs-ink)}',
     '.zs-row{display:flex;align-items:center;gap:12px}',
@@ -82,7 +83,7 @@
     '.zs-lv b{font-weight:400}',
     '.zs-cnt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding:14px 0;border-top:1px solid var(--zs-line);border-bottom:1px solid var(--zs-line)}',
     '.zs-cnt b{display:block;font-family:Lora,Georgia,serif;font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}',
-    '.zs-cnt b.bad{color:var(--zs-red)}',
+    '.zs-cnt b.zs-bad{color:var(--zs-red)}',
     '.zs-cnt span{font-size:12px;color:var(--zs-sub)}',
     '.zs-sec{display:flex;flex-direction:column;gap:8px}',
     '.zs-sec h3{margin:0;font-family:Lora,Georgia,serif;font-size:17px;font-weight:600;color:var(--zs-ink)}',
@@ -93,12 +94,54 @@
     '.zs-forgot span{color:var(--zs-sub);font-size:12px}',
     '.zs-forgot li.zs-more{border-color:var(--zs-line);justify-content:center;font-size:14px;color:var(--zs-sub)}',
     '.zs-tag{display:inline-block;padding:4px 10px;border-radius:8px;font-size:14px;font-weight:600}',
-    '.zs-tag.ok{background:var(--zs-ink);color:var(--zs-bg)}.zs-tag.no{border:1px solid var(--zs-red);color:var(--zs-red)}',
+    '.zs-tag.zs-ok{background:var(--zs-ink);color:var(--zs-bg)}.zs-tag.zs-no{border:1px solid var(--zs-red);color:var(--zs-red)}',
     '.zs-quest{display:flex;align-items:center;gap:10px;font-size:15px}.zs-quest b{font-weight:600}',
     '.zs-qc{flex:none;width:20px;height:20px;border-radius:50%;background:var(--zs-red);display:flex;align-items:center;justify-content:center}',
     '.zs-qc svg{width:12px;height:12px;stroke:var(--zs-bg);stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}',
     '.zs-empty{flex:1 0 auto;display:flex;align-items:center;justify-content:center;font-family:Lora,Georgia,serif;font-size:22px;font-weight:600}',
-    '@media (max-width:380px){.zs-big.boss{font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),76px)}}'
+    '.zs-main.zs-left{align-items:stretch;text-align:left;justify-content:flex-start;gap:14px}',
+    '.zs-q{font-size:26px;font-weight:600;line-height:1.3}',
+    '.zs-bz{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:124px;padding:8px 0;border-top:1px solid var(--zs-line);border-bottom:1px solid var(--zs-line)}',
+    '.zs-bk{display:flex;flex-wrap:wrap;gap:8px;align-content:flex-start;min-height:124px;padding:8px 0}',
+    '.zs .zs-chip{min-width:44px;min-height:56px;padding:4px 10px;border:1.5px solid var(--zs-ink);border-radius:10px;background:transparent;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;color:var(--zs-ink)}',
+    '.zs-chip .zs-hz{font-size:22px;line-height:1.2;white-space:nowrap}',
+    '.zs-cpy{font-size:13px;line-height:1.2;color:var(--zs-sub);font-family:Lora,Georgia,serif}',
+    '.zs .zs-chip.zs-ok{background:var(--zs-ink);color:var(--zs-bg)}.zs-chip.zs-ok .zs-cpy{color:var(--zs-bg)}',
+    '.zs .zs-chip.zs-bad{border:2px solid var(--zs-red);color:var(--zs-red)}',
+    '.zs .zs-chip.zs-ghost{border:1.5px dashed var(--zs-line);color:transparent;pointer-events:none}.zs-chip.zs-ghost .zs-cpy{color:transparent}',
+    '.zs-foot.zs-fcol{flex-direction:column;gap:12px;margin:0 -16px;padding:14px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--zs-band)}',
+    '.zs-foot.zs-fcol.zs-ok{border-top:2px solid var(--zs-ink)}.zs-foot.zs-fcol.zs-bad{border-top:2px solid var(--zs-red)}',
+    '.zs-pn{display:flex;flex-direction:column;gap:6px;text-align:left}',
+    '.zs-pnh{display:flex;align-items:center;gap:10px}.zs-pnt{font-size:20px;font-weight:600}',
+    '.zs-pi svg{width:22px;height:22px;fill:none;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;display:block}',
+    '.zs-pn.zs-ok .zs-pi svg{stroke:var(--zs-ink)}.zs-pn.zs-bad .zs-pi svg,.zs-pn.zs-bad .zs-pnt{stroke:var(--zs-red);color:var(--zs-red)}',
+    '.zs-pn .zs-say{width:44px;height:44px;margin-left:auto}',
+    '.zs-pcn{font-size:24px}',
+    '.zs-mid{margin:auto 0;display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px}',
+    '.zs-clz{font-size:30px;line-height:1.5;font-weight:500}',
+    '.zs-gap{display:inline-block;min-width:1.6em;min-height:1.1em;border-bottom:3px solid var(--zs-red);margin:0 4px;text-align:center;font-weight:700;vertical-align:bottom}',
+    '.zs-og{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}',
+    '.zs .zs-oc{min-height:76px;border-radius:12px;border:1.5px solid var(--zs-ink);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px}',
+    '.zs-oc .zs-hz{font-size:30px;line-height:1.2;white-space:nowrap}',
+    '.zs .zs-oc.zs-right{background:var(--zs-ink);color:var(--zs-bg)}.zs-oc.zs-right .zs-cpy{color:var(--zs-bg)}',
+    '.zs .zs-oc.zs-wrong{border:2px solid var(--zs-red);color:var(--zs-red)}',
+    '.zs .zs-oc.zs-dim{border-color:var(--zs-line);color:var(--zs-soft)}',
+    '.zs .zs-oc.zs-dim .zs-cpy,.zs .zs-fx.zs-dim .zs-cpy{color:var(--zs-soft)}',
+    '.zs-fxs{display:flex;flex-direction:column;gap:10px;width:100%;margin-top:auto}',
+    '.zs .zs-fx{min-height:72px;width:100%;border-radius:12px;border:1.5px solid var(--zs-ink);background:transparent;padding:10px 14px;text-align:center}',
+    '.zs-fx .zs-hz{font-size:24px;line-height:1.4}',
+    '.zs .zs-fx.zs-right{background:var(--zs-ink);color:var(--zs-bg)}.zs .zs-fx.zs-wrong{border:2px solid var(--zs-red);color:var(--zs-red)}.zs .zs-fx.zs-dim{border-color:var(--zs-line);color:var(--zs-soft)}',
+    '.zs-mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px}.zs-cnt2{font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}',
+    '.zs-mg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;width:100%}.zs-mc{display:flex;flex-direction:column;gap:10px;min-width:0}',
+    '.zs .zs-mt{min-height:64px;border-radius:12px;border:1.5px solid var(--zs-ink);background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:6px 8px;overflow-wrap:anywhere}',
+    '.zs-mt .zs-hz{font-size:24px;line-height:1.2}.zs-mru{font-family:Lora,Georgia,serif;font-weight:600;font-size:16px;line-height:1.25}',
+    '.zs .zs-mt.zs-sel{background:var(--zs-ink);color:var(--zs-bg)}.zs-mt.zs-sel .zs-cpy{color:var(--zs-bg)}',
+    '.zs .zs-mt.zs-bad{border:2px solid var(--zs-red);color:var(--zs-red)}',
+    '.zs .zs-mt.zs-done{border:1.5px dashed var(--zs-line);color:var(--zs-soft)}',
+    '.zs-mt.zs-done .zs-cpy{color:var(--zs-soft)}',
+    '.zs .zs-mt{position:relative}.zs-mx{position:absolute;top:4px;right:6px;line-height:0}',
+    '.zs-mx .zs-ic{width:16px;height:16px;fill:none;stroke:var(--zs-red);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}',
+    '@media (max-width:380px){.zs-big.zs-boss{font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),76px)}}'
   ].join('\n');
 
   function injectStyle(doc) {
@@ -149,7 +192,7 @@
   var SEAL_INFO = {
     words100: ['百', '100 слов'], words300: ['识', '300 слов'], words600: ['学', '600 слов'], hsk1: ['一', 'HSK 1'],
     boss1: ['印', 'Первый экзамен'], streak7: ['七', '7 дней'], streak30: ['月', '30 дней'],
-    talk_clean: ['话', 'Без поправок'], tones100: ['声', '100 тонов']
+    talk_clean: ['话', 'Без поправок'], tones100: ['声', '100 тонов'], grammar10: ['法', 'Грамматика']
   };
   var STAGE_RU = { 'new': 'новое', learning: 'учу', familiar: 'знакомые', strong: 'крепкие', mature: 'выученные' };
   var STAGE_IX = { 'new': 0, learning: 1, familiar: 2, strong: 3, mature: 4 };
@@ -425,11 +468,16 @@
   SP.start = function () {
     if (this.kind === 'boss') return this.startBoss();
     if (this.kind === 'tones') return this.startTones();
+    if (this.kind === 'build') return this.startBuild();
+    if (this.kind === 'cloze') return this.startCloze();
+    if (this.kind === 'match') return this.startMatch();
+    if (this.kind === 'gdrill') return this.startGdrill();
     return this.startCards();
   };
   SP.exit = function () {
     if (this.closed) return;
     if (this.ended) return this.done();
+    this.gdFlushAll();
     if (this.answers > 0) return this.finish({ aborted: true });
     this.done();
   };
@@ -442,6 +490,7 @@
   SP.destroy = function () {
     if (this.closed) return;
     this.closed = true;
+    if (this.flashT) { clearTimeout(this.flashT); this.flashT = null; }
     document.removeEventListener('keydown', this.onKey);
     document.removeEventListener('pointerdown', this.onPtr, true);
     if (canSpeak()) { try { root.speechSynthesis.cancel(); } catch (e) { /* нет */ } }
@@ -461,11 +510,12 @@
     if (this.ended) return;
     this.ended = true;
     if (extra && extra.empty) { this.renderEmpty(); return; }
+    this.gdFlushAll();
     if (!this.sessionDone) {
       this.touch();
       this.sessionDone = true;
       this.seconds = Math.min(MAX_SEC, Math.round(this.activeMs / 1000));
-      this.emit('session', { mode: this.kind, seconds: this.seconds, lesson: this.opts.lesson || null });
+      this.emit('session', { mode: this.kind, seconds: this.seconds, lesson: this.opts.lesson || this.kindLesson || null });
     }
     if (canSpeak()) { try { root.speechSynthesis.cancel(); } catch (e) { /* нет */ } }
     this.renderResult(extra || {});
@@ -473,6 +523,7 @@
 
   /* ---------------- карточки: тема и повторение ---------------- */
   SP.cardTitle = function () {
+    if (KIND_NAME[this.kind]) return KIND_NAME[this.kind];
     if (this.kind === 'review') return 'Повторение';
     var t = this.opts.topic;
     return t == null ? 'Урок ' + lessonNum(this.opts.lesson) : topicName(this.opts.lesson, t);
@@ -508,7 +559,7 @@
     return h('div', { cls: 'zs-segs', role: 'img', 'aria-label': 'Пройдено ' + done + ' из ' + this.uniq.length },
       this.uniq.map(function (k) {
         var s = self.seg[k];
-        return h('span', { cls: 'zs-seg' + (s === 'miss' ? ' miss' : s === 'ok' ? ' ok' : k === cur ? ' cur' : '') });
+        return h('span', { cls: 'zs-seg' + (s === 'miss' ? ' zs-miss' : s === 'ok' ? ' zs-ok' : k === cur ? ' zs-cur' : '') });
       }));
   };
   function exampleNode(ex, hz) {
@@ -521,7 +572,7 @@
   }
   function dotsNode(n, total) {
     var a = [];
-    for (var i = 0; i < total; i++) a.push(h('span', { cls: 'zs-dot' + (i < n ? ' on' : '') }));
+    for (var i = 0; i < total; i++) a.push(h('span', { cls: 'zs-dot' + (i < n ? ' zs-on' : '') }));
     return h('span', { cls: 'zs-dots', 'aria-hidden': 'true' }, a);
   }
   SP.renderCard = function (revealed) {
@@ -548,12 +599,12 @@
       var st1 = P && P.stageOf ? P.stageOf({ b: rec ? Math.min(rec.b + 1, 7) : 1, d: 0 }) : 'learning';
       kids.push(h('div', { cls: 'zs-stage' }, [dotsNode(STAGE_IX[st1], 4),
         STAGE_RU[st0] + (st1 !== st0 ? ' → ' + STAGE_RU[st1] : '')]));
-      var no = btn('zs-btn miss', 'Не помню', function () { self.answerCard(false); });
-      var yes = btn('zs-btn pri', 'Помню', function () { self.answerCard(true); });
+      var no = btn('zs-btn zs-miss', 'Не помню', function () { self.answerCard(false); });
+      var yes = btn('zs-btn zs-pri', 'Помню', function () { self.answerCard(true); });
       this.paint([this.head(this.segBar()), h('div', { cls: 'zs-main' }, kids), h('div', { cls: 'zs-foot' }, [no, yes])], yes);
       return;
     }
-    focus = btn('zs-btn pri', 'Показать', function () { self.touch(); self.renderCard(true); });
+    focus = btn('zs-btn zs-pri', 'Показать', function () { self.touch(); self.renderCard(true); });
     this.paint([this.head(this.segBar()), h('div', { cls: 'zs-main' }, kids), h('div', { cls: 'zs-foot' }, [focus])], focus);
   };
   SP.answerCard = function (ok) {
@@ -650,15 +701,15 @@
       prompt.push(h('div', { cls: 'zs-cap' }, ['Что значит']), h('div', { cls: 'zs-py', style: 'font-size:32px' }, [pyOf(w) || hz]));
     } else {
       prompt.push(h('div', { cls: 'zs-cap' }, [q.type === 'py' ? 'Как читается' : 'Что значит']),
-        bigHz(hz, 'boss'));
+        bigHz(hz, 'zs-boss'));
     }
     prompt.push(topicCap);
     var answered = this.choice != null;
     var opts = h('div', { cls: 'zs-opts', role: 'group', 'aria-label': 'Варианты ответа' }, this.curOpts.map(function (op, i) {
       var cls = 'zs-opt';
       var mark = null;
-      if (answered && op.right) { cls += ' right'; mark = 'ok'; }
-      else if (answered && i === self.choice) { cls += ' wrong'; mark = 'no'; }
+      if (answered && op.right) { cls += ' zs-right'; mark = 'ok'; }
+      else if (answered && i === self.choice) { cls += ' zs-wrong'; mark = 'no'; }
       var b = btn(cls, null, function () { self.pickBoss(i); }, { disabled: answered });
       b.appendChild(op.text && optField(q.type) === 'hz' ? h('span', { cls: 'zs-hz', lang: 'zh-CN' }, [op.text]) : document.createTextNode(op.text));
       if (mark) {
@@ -669,7 +720,7 @@
       return b;
     }));
     prompt.push(opts);
-    var next = btn(answered ? 'zs-btn pri' : 'zs-btn', 'Дальше', function () { self.nextBoss(); }, { disabled: !answered });
+    var next = btn(answered ? 'zs-btn zs-pri' : 'zs-btn', 'Дальше', function () { self.nextBoss(); }, { disabled: !answered });
     this.paint([this.head(title, 'Выйти из экзамена'), bar, h('div', { cls: 'zs-main' }, prompt), h('div', { cls: 'zs-foot' }, [next])],
       answered ? next : null);
     if (!answered && q.type === 'audio' && canSpeak() && !this.spoke) { this.spoke = true; speak(hz, 0.9); }
@@ -709,7 +760,7 @@
   SP.prepTone = function () { this.sel = {}; this.checked = false; };
   SP.renderTone = function () {
     var self = this, t = this.tasks[this.ti], dots = [];
-    for (var i = 0; i < STREAK_GOAL; i++) dots.push(h('span', { cls: 'zs-sd' + (i < this.streak ? ' on' : '') }));
+    for (var i = 0; i < STREAK_GOAL; i++) dots.push(h('span', { cls: 'zs-sd' + (i < this.streak ? ' zs-on' : '') }));
     var mid = h('div', { style: 'flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;text-align:left' }, [
       h('div', { cls: 'zs-tt' }, ['Тоны · ' + (t.syls.length > 1 ? 'пары' : 'слоги')]),
       h('div', { cls: 'zs-cap' }, [this.streak + ' подряд из ' + STREAK_GOAL])
@@ -729,8 +780,8 @@
       if (!s.ask) { col.push(h('div', { cls: 'zs-cap' }, ['без тона'])); return h('div', { cls: 'zs-syl' }, col); }
       var grid = h('div', { cls: 'zs-tg', role: 'group', 'aria-label': 'Тон слога ' + s.plain }, [1, 2, 3, 4].map(function (tn) {
         var on = self.sel[si] === tn, cls = 'zs-tb';
-        if (self.checked && tn === s.tone) cls += ' right';
-        else if (self.checked && on) cls += ' wrong';
+        if (self.checked && tn === s.tone) cls += ' zs-right';
+        else if (self.checked && on) cls += ' zs-wrong';
         var label = TONE_NAME[tn] + (on ? ', выбран' : '') + (self.checked && tn === s.tone ? ', верный' : '');
         var b = btn(cls, null, function () { self.pickTone(si, tn); },
           { 'aria-label': label, 'aria-pressed': on ? 'true' : 'false', disabled: self.checked, 'data-tone': self.checked ? tn : null });
@@ -743,8 +794,8 @@
     }));
     kids.push(syls);
     var ready = t.syls.every(function (s, si) { return !s.ask || self.sel[si]; });
-    var foot = this.checked ? btn('zs-btn pri', 'Дальше', function () { self.nextTone(); })
-      : btn('zs-btn pri', 'Проверить', function () { self.checkTone(); }, { disabled: !ready });
+    var foot = this.checked ? btn('zs-btn zs-pri', 'Дальше', function () { self.nextTone(); })
+      : btn('zs-btn zs-pri', 'Проверить', function () { self.checkTone(); }, { disabled: !ready });
     this.paint([this.head(mid, 'Закончить', streak), h('div', { cls: 'zs-main' }, kids), h('div', { cls: 'zs-foot' }, [foot])],
       this.checked ? foot : null);
   };
@@ -781,13 +832,582 @@
     this.renderTone();
   };
 
+  /* ---------------- новые виды: build / cloze / match / gdrill ---------------- */
+  var KIND_NAME = { build: 'Составь предложение', cloze: 'Выбери слово', match: 'Найди пары', gdrill: 'Грамматика' };
+  var FMT_NAME = { build: 'Составь предложение', cloze: 'Выбери слово', fix: 'Найди верное' };
+  var NEWK = { build: 1, cloze: 1, match: 1, gdrill: 1 };
+  var MATCH_HZ_MAX = 6;
+  var PICK_MAX = 10, MATCH_N = 5, GDRILL_MAX = 12, FLASH_MS = 700;
+
+  function sameArr(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) if (a[i] !== b[i]) return false;
+    return true;
+  }
+  function validToks(t) { return Array.isArray(t) && t.length >= 2 && t.every(function (x) { return typeof x === 'string' && x; }); }
+  function validAt(s) {
+    var a = s && s.at;
+    return validToks(s && s.tok) && Array.isArray(a) && a.length === 2 && a[0] % 1 === 0 && a[1] % 1 === 0 &&
+      a[0] >= 0 && a[0] < a[1] && a[1] <= s.tok.length;
+  }
+  /* пиньинь токенов: только из поля tp (длина = tok); иначе фишки без пиньиня */
+  function tokPinyin(s) {
+    var tp = s && s.tp, n = s.tok.length;
+    if (Array.isArray(tp) && tp.length === n) return tp.map(function (x) { return typeof x === 'string' ? x.trim() : ''; });
+    return s.tok.map(function () { return ''; });
+  }
+  /* пиньинь всего предложения: py, если есть, иначе tp через пробел */
+  function sentPy(s) {
+    if (s && typeof s.py === 'string' && s.py) return s.py;
+    return s && Array.isArray(s.tp) ? s.tp.filter(Boolean).join(' ') : '';
+  }
+  /* границы токенов [a, b) в строке cn (с пунктуацией) или null */
+  function spanInCn(cn, tok, a, b) {
+    var pos = 0, st = -1, en = -1;
+    for (var i = 0; i < tok.length; i++) {
+      var j = cn.indexOf(tok[i], pos);
+      if (j < 0) return null;
+      if (i === a) st = j;
+      pos = j + tok[i].length;
+      if (i === b - 1) en = pos;
+    }
+    return st >= 0 && en >= 0 ? [st, en] : null;
+  }
+
+  SP.sentFor = function (hz) {
+    var m = this.opts.sentences, s = m && m[hz];
+    return s && typeof s === 'object' ? s : null;
+  };
+  SP.seedOf = function (salt) {
+    var att = this.opts._attempt || 1, base = this.kind === 'gdrill' ? 'gdrill|' + this.opts.topicKey : this.kind;
+    return localDate() + '|' + base + '|' + salt + (att > 1 ? '#' + att : '');
+  };
+  /* слова пула для занятия: просроченные, потом по ступени (слабее раньше), остальное — детерминированный порядок */
+  SP.pickWords = function (accept) {
+    var o = this.opts, srs = this.S0.srs || {}, rnd = rngOf(this.seedOf('pick'));
+    var dueArr = (o.state && Array.isArray(o.state.due) ? o.state.due : this.S0.due) || [];
+    var due = {}, seen = {}, list = [];
+    dueArr.forEach(function (k, i) { if (due[k] == null) due[k] = i; });
+    (o.words || []).forEach(function (w) {
+      var k = hzOf(w);
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      if (accept(w)) list.push(w);
+    });
+    var keyed = shuffle(list, rnd).map(function (w, i) {
+      var k = hzOf(w), r = srs[k];
+      return { w: w, i: i, d: due[k] == null ? -1 : due[k], b: r && r.b ? r.b : 0 };
+    });
+    keyed.sort(function (a, b) {
+      var ad = a.d >= 0, bd = b.d >= 0;
+      if (ad !== bd) return ad ? -1 : 1;
+      if (ad && a.d !== b.d) return a.d - b.d;
+      if (a.b !== b.b) return a.b - b.b;
+      return a.i - b.i;
+    });
+    return keyed.map(function (x) { return x.w; });
+  };
+  SP.metaOf = function (hz) {
+    var w = this.dict[hz], k = this.opts.topicKey;
+    if (w && w.lesson != null) return { lesson: w.lesson, topic: w.topic == null ? null : w.topic };
+    if (k) {
+      var i = String(k).lastIndexOf(':');
+      if (i > 0) { var tp = Number(String(k).slice(i + 1)); return { lesson: String(k).slice(0, i), topic: isFinite(tp) ? tp : null }; }
+    }
+    return this.wordMeta(w);
+  };
+  /* gdrill: слово получает РОВНО ОДИН answer за занятие (ok = все его задания верны), иначе SRS растёт до трёх раз за сессию;
+     остальные виды — по одному заданию на слово, эмит сразу */
+  SP.emitAnswer = function (hz, ok, mode, segIdx, fw) {
+    var g = this.kind === 'gdrill' && this.gd ? this.gd[hz] : null;
+    if (!g) return this.emitWord(hz, ok, mode, segIdx, fw);
+    if (segIdx != null) this.segSt[segIdx] = ok ? 'ok' : 'miss';
+    if (g.sent) return;
+    g.done++;
+    g.ok = g.ok && !!ok;
+    g.mode = mode;
+    if (fw) g.fw = fw;
+    if (g.done >= g.total) this.gdFlushWord(hz);
+  };
+  SP.gdFlushWord = function (hz) {
+    var g = this.gd && this.gd[hz];
+    if (!g || g.sent || !g.done) return;
+    g.sent = true;
+    this.emitWord(hz, g.ok, g.mode, null, g.fw);
+  };
+  /* досрочное завершение: слова с частью выполненных заданий эмитят один answer по выполненным; без выполненных — ничего */
+  SP.gdFlushAll = function () {
+    var self = this;
+    if (this.kind !== 'gdrill' || !this.gd) return;
+    Object.keys(this.gd).forEach(function (hz) { self.gdFlushWord(hz); });
+  };
+  SP.emitWord = function (hz, ok, mode, segIdx, fw) {
+    var m = this.metaOf(hz);
+    this.emit('answer', { word: hz, ok: !!ok, mode: mode, lesson: m.lesson, topic: m.topic });
+    this.stats.cards++;
+    if (ok) this.stats.ok++;
+    else { this.stats.miss++; this.addForgot(this.dict[hz] || fw || { hz: hz }); }
+    if (segIdx != null) this.segSt[segIdx] = ok ? 'ok' : 'miss';
+  };
+  SP.segBar2 = function () {
+    var st = this.segSt, cur = this.segCur, done = st.filter(function (x) { return x === 'ok'; }).length;
+    return h('div', { cls: 'zs-segs', role: 'img', 'aria-label': 'Пройдено ' + done + ' из ' + st.length }, st.map(function (s, i) {
+      return h('span', { cls: 'zs-seg' + (s === 'miss' ? ' zs-miss' : s === 'ok' ? ' zs-ok' : i === cur ? ' zs-cur' : '') });
+    }));
+  };
+  SP.capOf = function (fmt) {
+    var tt = this.opts.topicTitle, cn = tt && tt.cn;
+    return this.kind === 'gdrill' ? 'Грамматика · ' + (cn ? cn + ' · ' : '') + FMT_NAME[fmt] : FMT_NAME[fmt];
+  };
+  SP.frame = function (cap, kids, foot, focusEl, cls) {
+    this.paint([this.head(this.segBar2()),
+      h('div', { cls: 'zs-main zs-left' + (cls ? ' ' + cls : '') }, [h('div', { cls: 'zs-cap' }, [cap])].concat(kids)), foot], focusEl);
+  };
+  SP.panelNode = function (ok, kids, sayText) {
+    var head = [h('span', { cls: 'zs-pi', 'aria-hidden': 'true', html: ok ? ICON.ok : ICON.no }),
+      h('span', { cls: 'zs-pnt zs-serif', text: ok ? 'Верно' : 'Не совсем' })];
+    if (sayText && canSpeak()) {
+      var say = btn('zs-say', null, function () { speak(sayText, 0.9); }, { 'aria-label': 'Произнести предложение' });
+      say.innerHTML = ICON.say;
+      head.push(say);
+    }
+    return h('div', { cls: 'zs-pn ' + (ok ? 'zs-ok' : 'zs-bad'), role: 'status' }, [h('div', { cls: 'zs-pnh' }, head)].concat(kids));
+  };
+  SP.footWith = function (b, panel, ok) {
+    return h('div', { cls: 'zs-foot' + (panel ? ' zs-fcol ' + (ok ? 'zs-ok' : 'zs-bad') : '') }, [panel, b]);
+  };
+  SP.beginTasks = function () {
+    this.ti = 0;
+    this.segSt = this.tasks.map(function () { return null; });
+    this.stats.total = this.tasks.length;
+    this.prepTask();
+    this.renderTask();
+  };
+  SP.prepTask = function () {
+    var t = this.tasks[this.ti];
+    this.segCur = this.ti;
+    this.checked = false;
+    this.choice = null;
+    if (t.fmt === 'build') {
+      var rnd = rngOf(this.seedOf('bank|' + t.word + '|' + this.ti)), idx = t.tok.map(function (x, i) { return i; }), order, tries = 0;
+      do { order = shuffle(idx, rnd); tries++; }
+      while (tries < 30 && sameArr(order.map(function (i) { return t.tok[i]; }), t.tok));
+      this.bank = order;
+      this.ans = [];
+    }
+  };
+  SP.renderTask = function () {
+    var f = this.tasks[this.ti].fmt;
+    if (f === 'build') return this.renderBuild(null);
+    if (f === 'cloze') return this.renderCloze();
+    return this.renderFix();
+  };
+  SP.nextTask = function () {
+    if (!this.checked || this.ended) return;
+    this.touch();
+    this.ti++;
+    if (this.ti >= this.tasks.length) return this.finish({});
+    this.prepTask();
+    this.renderTask();
+  };
+
+  /* --- стартеры --- */
+  SP.mkBuild = function (hz, s) {
+    return { fmt: 'build', word: hz, tok: s.tok.slice(), cn: s.cn || s.tok.join(''), py: sentPy(s), ru: s.ru || '', pys: tokPinyin(s) };
+  };
+  SP.startBuild = function () {
+    var self = this;
+    var ws = this.pickWords(function (w) { var s = self.sentFor(hzOf(w)); return !!s && validToks(s.tok); }).slice(0, PICK_MAX);
+    if (ws.length < 3) return this.finish({ empty: true });
+    this.tasks = ws.map(function (w) { return self.mkBuild(hzOf(w), self.sentFor(hzOf(w))); });
+    this.beginTasks();
+  };
+  /* дистракторы: слова пула ДРУГИХ тем (слова той же темы — частые синонимы ключа, два верных ответа) без слов с тем же
+     русским значением (общее слово ≥ 4 букв вне скобок), число иероглифов как у ключа (иначе ближайшее), без повторов и ключа */
+  var DIS_BAD = /[\s\u2026.,;:!?'"()\[\]{}<>\/\\*+=~·•、。，；：！？“”‘’「」『』（）【】《》—–-]/;
+  var DIS_MAXLEN = 4;
+  function ruWords(ru) {
+    var t = String(ru == null ? '' : ru), prev, out = {};
+    do { prev = t; t = t.replace(/[(（][^()（）]*[)）]/g, ' '); } while (t !== prev);
+    t.toLowerCase().replace(/ё/g, 'е').split(/[^a-zа-я]+/).forEach(function (x) { if (x.length >= 4) out[x] = 1; });
+    return out;
+  }
+  function ruShare(a, b) {
+    return Object.keys(a).some(function (k) { return b[k]; });
+  }
+  SP.clozeDistractors = function (w, key, cn) {
+    var rnd = rngOf(this.seedOf('dis|' + hzOf(w))), L = Array.from(key).length, seen = {}, cand = [];
+    var kd = this.dict[key], keyRu = ruWords(w.ru), kr2 = ruWords(kd && kd !== w ? kd.ru : '');
+    Object.keys(kr2).forEach(function (k) { keyRu[k] = 1; });
+    seen[key] = 1;
+    (this.opts.words || []).forEach(function (x) {
+      var k = hzOf(x);
+      if (!k || seen[k]) return;
+      seen[k] = 1;
+      if (cn.indexOf(k) >= 0) return;
+      if (DIS_BAD.test(k) || Array.from(k).length > DIS_MAXLEN) return;
+      if (x.lesson === w.lesson && x.topic === w.topic) return;
+      if (ruShare(keyRu, ruWords(x.ru))) return;
+      cand.push(x);
+    });
+    var keyed = shuffle(cand, rnd).map(function (x, i) {
+      return { x: x, i: i, d: Math.abs(Array.from(hzOf(x)).length - L) };
+    });
+    keyed.sort(function (a, b) { return a.d - b.d || a.i - b.i; });
+    if (keyed.length < 3) return null;
+    return keyed.slice(0, 3).map(function (k) { return { text: hzOf(k.x), py: String(pyOf(k.x)).trim(), right: false }; });
+  };
+  SP.mkClozeWord = function (w, s) {
+    var hz = hzOf(w), a = s.at[0], b = s.at[1], key = s.tok.slice(a, b).join(''), cn = s.cn || s.tok.join('');
+    if (cnCount(cn, key) !== 1) return null;
+    var sp = spanInCn(cn, s.tok, a, b);
+    var pre = sp ? cn.slice(0, sp[0]) : s.tok.slice(0, a).join(''), post = sp ? cn.slice(sp[1]) : s.tok.slice(b).join('');
+    var kp = tokPinyin(s).slice(a, b);
+    var dis = this.clozeDistractors(w, key, cn);
+    if (!dis) return null;
+    var opts = shuffle([{ text: key, py: kp.every(Boolean) ? kp.join('') : '', right: true }].concat(dis), rngOf(this.seedOf('copt|' + hz)));
+    return { fmt: 'cloze', word: hz, pre: pre, post: post, key: key, cn: cn, py: sentPy(s), ru: s.ru || '', opts: opts };
+  };
+  SP.startCloze = function () {
+    var self = this;
+    var ws = this.pickWords(function (w) { return validAt(self.sentFor(hzOf(w))); });
+    var tasks = [];
+    ws.forEach(function (w) {
+      if (tasks.length >= PICK_MAX) return;
+      var t = self.mkClozeWord(w, self.sentFor(hzOf(w)));
+      if (t) tasks.push(t);
+    });
+    if (tasks.length < 3) return this.finish({ empty: true });
+    this.tasks = tasks;
+    this.beginTasks();
+  };
+  /* gdrill: предложение берётся ТОЛЬКО из самого drill-элемента (cn/ru/tok/tp), не из sentences и не из словаря */
+  function cnCount(cn, key) {
+    var n = 0, i = cn.indexOf(key);
+    while (i >= 0) { n++; i = cn.indexOf(key, i + 1); }
+    return n;
+  }
+  function drillBuildOk(d) {
+    return validToks(d.tok) && Array.isArray(d.tp) && d.tp.length === d.tok.length && !!spanInCn(d.cn, d.tok, 0, d.tok.length);
+  }
+  function drillClozeOpts(d) {
+    var key = d.key, seen = {}, texts = [];
+    if (typeof key !== 'string' || !key || cnCount(d.cn, key) !== 1 || !Array.isArray(d.opts)) return null;
+    seen[key] = 1;
+    d.opts.forEach(function (x) { if (typeof x === 'string' && x && !seen[x]) { seen[x] = 1; texts.push(x); } });
+    if (d.opts.indexOf(key) < 0 || texts.length < 3) return null;
+    return [key].concat(texts.slice(0, 3));
+  }
+  SP.startGdrill = function () {
+    var o = this.opts, self = this, G = o.grammar && o.topicKey ? o.grammar[o.topicKey] : null;
+    var drill = G && Array.isArray(G.drill) ? G.drill : [];
+    var m = String(o.topicKey || '').lastIndexOf(':');
+    if (m > 0) this.kindLesson = String(o.topicKey).slice(0, m);
+    var rnd = rngOf(this.seedOf('mix')), lists = { build: [], cloze: [], fix: [] }, seenW = {};
+    drill.forEach(function (d) {
+      if (!d || !d.w || seenW[d.w] || typeof d.cn !== 'string' || !d.cn) return;
+      seenW[d.w] = 1;
+      if (drillBuildOk(d)) lists.build.push(d);
+      if (drillClozeOpts(d)) lists.cloze.push(d);
+      if (typeof d.wrong === 'string' && d.wrong && d.wrong !== d.cn) lists.fix.push(d);
+    });
+    var order = shuffle(['build', 'cloze', 'fix'], rnd), ptr = { build: 0, cloze: 0, fix: 0 }, tasks = [], moved = true;
+    Object.keys(lists).forEach(function (k) { lists[k] = shuffle(lists[k], rnd); });
+    while (tasks.length < GDRILL_MAX && moved) {
+      moved = false;
+      order.forEach(function (f) {
+        if (tasks.length >= GDRILL_MAX || ptr[f] >= lists[f].length) return;
+        var d = lists[f][ptr[f]++], t = f === 'build' ? self.mkBuildDrill(d) : f === 'fix' ? self.mkFix(d) : self.mkClozeDrill(d);
+        moved = true;
+        if (t) tasks.push(t);
+      });
+    }
+    if (tasks.length < 3) return this.finish({ empty: true });
+    this.tasks = tasks;
+    this.gd = {};
+    tasks.forEach(function (t) {
+      var g = self.gd[t.word] || (self.gd[t.word] = { total: 0, done: 0, ok: true, mode: null, sent: false, fw: t.fw });
+      g.total++;
+    });
+    this.beginTasks();
+  };
+  SP.mkBuildDrill = function (d) {
+    var t = this.mkBuild(d.w, d), ru = typeof d.ru === 'string' ? d.ru : '';
+    t.cn = d.cn;
+    t.py = d.tp.join(' ');
+    t.fw = { hz: d.w, ru: ru };
+    t.tip = typeof d.tip === 'string' ? d.tip : '';
+    return t;
+  };
+  SP.mkClozeDrill = function (d) {
+    var texts = drillClozeOpts(d), key = d.key, i = d.cn.indexOf(key), ru = typeof d.ru === 'string' ? d.ru : '';
+    if (!texts) return null;
+    /* пиньинь под вариантами не показывается: у дистракторов (частиц) записи в словаре нет, и он выдавал бы верный ответ */
+    var opts = shuffle(texts, rngOf(this.seedOf('copt|' + d.w + '|' + key))).map(function (x) {
+      return { text: x, py: '', right: x === key };
+    });
+    return { fmt: 'cloze', word: d.w, pre: d.cn.slice(0, i), post: d.cn.slice(i + key.length), key: key, cn: d.cn,
+      py: Array.isArray(d.tp) ? d.tp.join(' ') : '', ru: ru, tip: typeof d.tip === 'string' ? d.tip : '', opts: opts, fw: { hz: d.w, ru: ru } };
+  };
+  SP.mkFix = function (d) {
+    var ru = typeof d.ru === 'string' ? d.ru : '';
+    if (typeof d.wrong !== 'string' || !d.wrong || d.wrong === d.cn) return null;
+    var vars = shuffle([{ cn: d.cn, right: true }, { cn: d.wrong, right: false }], rngOf(this.seedOf('fix|' + d.w)));
+    return { fmt: 'fix', word: d.w, vars: vars, cn: d.cn, ru: ru, py: Array.isArray(d.tp) ? d.tp.join(' ') : '', tip: d.tip || '', fw: { hz: d.w, ru: ru } };
+  };
+
+  /* --- build: составь предложение --- */
+  function chipKids(tok, py) {
+    return [h('span', { cls: 'zs-hz', lang: 'zh-CN', text: tok }), py ? h('span', { cls: 'zs-cpy', text: py }) : null];
+  }
+  SP.renderBuild = function (focusIdx) {
+    var self = this, t = this.tasks[this.ti], n = t.tok.length, checked = this.checked, ans = this.ans;
+    var inAns = {}, bad = {}, els = {};
+    ans.forEach(function (ci, k) { inAns[ci] = 1; if (checked && !t.ok && t.tok[ci] !== t.tok[k]) bad[ci] = 1; });
+    function chip(ci, cls, label, fn) {
+      var b = btn(cls, null, fn, { 'data-ci': ci, 'aria-label': label + ' ' + t.tok[ci], disabled: checked });
+      chipKids(t.tok[ci], t.pys && t.pys[ci]).forEach(function (k) { if (k) b.appendChild(k); });
+      els[ci] = b;
+      return b;
+    }
+    var zone = h('div', { cls: 'zs-bz', role: 'group', 'aria-label': 'Ответ' }, ans.map(function (ci) {
+      return chip(ci, 'zs-chip' + (checked ? (t.ok ? ' zs-ok' : bad[ci] ? ' zs-bad' : '') : ''), 'Убрать', function () { self.buildBack(ci); });
+    }));
+    var bank = h('div', { cls: 'zs-bk', role: 'group', 'aria-label': 'Слова' }, this.bank.map(function (ci) {
+      if (inAns[ci]) {
+        var g = h('span', { cls: 'zs-chip zs-ghost', 'aria-hidden': 'true' });
+        chipKids(t.tok[ci], t.pys && t.pys[ci]).forEach(function (k) { if (k) g.appendChild(k); });
+        return g;
+      }
+      return chip(ci, 'zs-chip', 'Добавить', function () { self.buildPick(ci); });
+    }));
+    var kids = [h('div', { cls: 'zs-q zs-serif' }, [t.ru || 'Составь предложение']), zone, bank];
+    var foot, focus = null, panel = null;
+    if (!checked) {
+      var chk = btn('zs-btn zs-pri', 'Проверить', function () { self.buildCheck(); }, { disabled: ans.length < n });
+      foot = this.footWith(chk, null);
+      focus = ans.length === n ? chk : (focusIdx != null ? els[focusIdx] : null) || null;
+    } else {
+      var tipNode = t.tip ? h('div', { cls: 'zs-exru' }, [t.tip]) : null;
+      var nx = btn('zs-btn zs-pri', t.ok ? 'Дальше' : 'Понятно', function () { self.nextTask(); });
+      panel = this.panelNode(t.ok, t.ok
+        ? [h('div', { cls: 'zs-expy' }, [t.py]), tipNode]
+        : [h('div', { cls: 'zs-pcn zs-hz', lang: 'zh-CN' }, [t.cn]), h('div', { cls: 'zs-expy' }, [t.py]), tipNode], t.cn);
+      foot = this.footWith(nx, panel, t.ok);
+      focus = nx;
+    }
+    this.frame(this.capOf('build'), kids, foot, focus);
+  };
+  SP.buildPick = function (ci) {
+    if (this.checked || this.ended || this.ans.indexOf(ci) >= 0) return;
+    this.touch();
+    this.ans.push(ci);
+    this.renderBuild(ci);
+  };
+  SP.buildBack = function (ci) {
+    if (this.checked || this.ended) return;
+    var k = this.ans.indexOf(ci);
+    if (k < 0) return;
+    this.touch();
+    this.ans.splice(k, 1);
+    this.renderBuild(ci);
+  };
+  SP.buildCheck = function () {
+    var t = this.tasks[this.ti];
+    if (this.checked || this.ended || this.ans.length < t.tok.length) return;
+    t.ok = sameArr(this.ans.map(function (ci) { return t.tok[ci]; }), t.tok);
+    this.checked = true;
+    this.emitAnswer(t.word, t.ok, 'build', this.ti, t.fw);
+    this.renderBuild(null);
+  };
+
+  /* --- cloze: выбери слово --- */
+  SP.renderCloze = function () {
+    var self = this, t = this.tasks[this.ti], answered = this.choice != null, okChoice = answered && t.opts[this.choice].right;
+    var gap = h('span', { cls: 'zs-gap', 'aria-label': answered ? null : 'Пропуск' }, [answered ? t.key : '']);
+    var mid = h('div', { cls: 'zs-mid' }, [
+      h('div', { cls: 'zs-clz zs-hz', lang: 'zh-CN' }, [t.pre, gap, t.post]),
+      /* пиньинь предложения выдаёт пропущенное слово: до ответа блок пуст, но высота зарезервирована (zs-pyres) */
+      t.py ? h('div', { cls: 'zs-expy zs-pyres' }, [answered ? t.py : '']) : null,
+      t.ru ? h('div', { cls: 'zs-ru zs-serif' }, [t.ru]) : null
+    ]);
+    var grid = h('div', { cls: 'zs-og', role: 'group', 'aria-label': 'Варианты ответа' }, t.opts.map(function (op, i) {
+      var cls = 'zs-oc';
+      if (answered && op.right) cls += ' zs-right';
+      else if (answered && i === self.choice) cls += ' zs-wrong';
+      else if (answered) cls += ' zs-dim';
+      var b = btn(cls, null, function () { self.clozePick(i); }, { disabled: answered });
+      /* пиньинь варианта до ответа скрыт (сравнением находится ответ); строка зарезервирована неразрывным пробелом */
+      chipKids(op.text, op.py ? (answered ? op.py : ' ') : '').forEach(function (k) { if (k) b.appendChild(k); });
+      return b;
+    }));
+    var foot, focus = null;
+    if (answered) {
+      var nx = btn('zs-btn zs-pri', 'Дальше', function () { self.nextTask(); });
+      foot = this.footWith(nx, this.panelNode(okChoice, [t.tip ? h('div', { cls: 'zs-exru' }, [t.tip]) : null], t.cn), okChoice);
+      focus = nx;
+    } else {
+      foot = this.footWith(btn('zs-btn', 'Дальше', function () { self.nextTask(); }, { disabled: true }), null);
+    }
+    this.frame(this.capOf('cloze'), [h('div', { cls: 'zs-q zs-serif' }, ['Что встанет в пропуск?']), mid, grid], foot, focus);
+  };
+  SP.clozePick = function (i) {
+    if (this.choice != null || this.ended) return;
+    var t = this.tasks[this.ti];
+    this.choice = i;
+    this.checked = true;
+    this.emitAnswer(t.word, !!t.opts[i].right, 'cloze', this.ti, t.fw);
+    this.renderCloze();
+  };
+
+  /* --- fix: найди верное --- */
+  SP.renderFix = function () {
+    var self = this, t = this.tasks[this.ti], answered = this.choice != null, okChoice = answered && t.vars[this.choice].right;
+    var opts = h('div', { cls: 'zs-fxs', role: 'group', 'aria-label': 'Варианты предложения' }, t.vars.map(function (v, i) {
+      var cls = 'zs-fx';
+      if (answered && v.right) cls += ' zs-right';
+      else if (answered && i === self.choice) cls += ' zs-wrong';
+      else if (answered) cls += ' zs-dim';
+      var b = btn(cls, null, function () { self.fixPick(i); }, { disabled: answered });
+      b.appendChild(h('span', { cls: 'zs-hz', lang: 'zh-CN', text: v.cn }));
+      return b;
+    }));
+    var foot, focus = null;
+    if (answered) {
+      var nx = btn('zs-btn zs-pri', 'Дальше', function () { self.nextTask(); });
+      foot = this.footWith(nx, this.panelNode(okChoice, [t.tip ? h('div', { cls: 'zs-exru' }, [t.tip]) : null], t.cn), okChoice);
+      focus = nx;
+    } else {
+      foot = this.footWith(btn('zs-btn', 'Дальше', function () { self.nextTask(); }, { disabled: true }), null);
+    }
+    this.frame(this.capOf('fix'), [h('div', { cls: 'zs-q zs-serif' }, [t.ru || 'Какое предложение верное?']), opts], foot, focus);
+  };
+  SP.fixPick = function (i) {
+    if (this.choice != null || this.ended) return;
+    var t = this.tasks[this.ti];
+    this.choice = i;
+    this.checked = true;
+    this.emitAnswer(t.word, !!t.vars[i].right, 'fix', this.ti, t.fw);
+    this.renderFix();
+  };
+
+  /* --- match: найди пары --- */
+  /* перевод для плитки: скобки с иероглифами (подсказка-ответ) вырезаются, русские пояснения остаются */
+  function cleanRu(ru) {
+    var t = String(ru == null ? '' : ru), prev;
+    do {
+      prev = t;
+      t = t.replace(/[(（][^()（）]*[\u3400-\u9fff][^()（）]*[)）]/g, ' ');
+    } while (t !== prev);
+    return t.replace(/\s+([,.;:!?])/g, '$1').replace(/\s+/g, ' ').trim();
+  }
+  SP.startMatch = function () {
+    var self = this, seenRu = {}, ws = [];
+    /* длинные фразы (больше 6 иероглифов) в плитку не помещаются и ломают сетку — в пары не берём */
+    this.pickWords(function (w) {
+      return !!cleanRu(w.ru) && Array.from(hzOf(w).replace(/[\s,.;:!?'"()（）。，！？、；：“”‘’—…·~～《》\-]/g, '')).length <= MATCH_HZ_MAX;
+    }).forEach(function (w) {
+      var ru = cleanRu(w.ru).toLowerCase();
+      if (ws.length >= PICK_MAX || seenRu[ru]) return;
+      seenRu[ru] = 1;
+      ws.push(w);
+    });
+    if (ws.length < 3) return this.finish({ empty: true });
+    var rounds = [];
+    for (var i = 0; i < ws.length; i += MATCH_N) rounds.push(ws.slice(i, i + MATCH_N));
+    if (rounds.length > 1 && rounds[rounds.length - 1].length < 3) rounds.pop();
+    this.rounds = rounds;
+    this.allMatch = [].concat.apply([], rounds);
+    this.segSt = this.allMatch.map(function () { return null; });
+    this.stats.total = this.allMatch.length;
+    this.ri = 0;
+    this.startRound();
+  };
+  SP.startRound = function () {
+    var ws = this.rounds[this.ri], off = 0, n = ws.length, rnd = rngOf(this.seedOf('round' + this.ri)), idx = [], i;
+    for (i = 0; i < this.ri; i++) off += this.rounds[i].length;
+    for (i = 0; i < n; i++) idx.push(i);
+    var L = shuffle(idx, rnd), R = shuffle(idx, rnd), tries = 0;
+    while (n > 1 && tries++ < 30 && L.some(function (x, k) { return x === R[k]; })) R = shuffle(idx, rnd);
+    this.round = { words: ws, off: off, left: L, right: R, matched: {}, emitted: {}, sel: null, flash: null, count: 0 };
+    this.renderMatch();
+  };
+  SP.renderMatch = function () {
+    var self = this, R = this.round, ws = R.words, n = ws.length;
+    var firstOpen = -1;
+    for (var i = 0; i < n; i++) if (!R.matched[i]) { firstOpen = i; break; }
+    this.segCur = firstOpen < 0 ? -1 : R.off + firstOpen;
+    function tile(side, i) {
+      var w = ws[i], isDone = !!R.matched[i], sel = !!R.sel && R.sel.side === side && R.sel.wi === i, bad = !!R.flash && R.flash[side] === i;
+      var cls = 'zs-mt' + (isDone ? ' zs-done' : '') + (sel ? ' zs-sel' : '') + (bad ? ' zs-bad' : '');
+      var b = btn(cls, null, function () { self.matchTap(side, i); },
+        { disabled: isDone, 'aria-pressed': sel ? 'true' : 'false', 'data-w': i, 'data-side': side });
+      if (bad) b.appendChild(h('span', { cls: 'zs-mx', 'aria-hidden': 'true', html: ICON.no }));
+      if (side === 'l') chipKids(hzOf(w), String(pyOf(w)).trim()).forEach(function (k) { if (k) b.appendChild(k); });
+      else b.appendChild(h('span', { cls: 'zs-mru', text: cleanRu(w.ru) }));
+      return b;
+    }
+    var cols = h('div', { cls: 'zs-mg' }, [
+      h('div', { cls: 'zs-mc', role: 'group', 'aria-label': 'Иероглифы' }, R.left.map(function (i) { return tile('l', i); })),
+      h('div', { cls: 'zs-mc', role: 'group', 'aria-label': 'Переводы' }, R.right.map(function (i) { return tile('r', i); }))
+    ]);
+    var full = R.count === n;
+    var nx = btn(full ? 'zs-btn zs-pri' : 'zs-btn', 'Дальше', function () { self.nextRound(); }, { disabled: !full });
+    var title = h('div', { cls: 'zs-mh' }, [h('div', { cls: 'zs-tt zs-q zs-serif' }, ['Найди пары']),
+      h('div', { cls: 'zs-cnt2 zs-serif', 'aria-live': 'polite' }, [(R.flash ? 'Неверно · ' : '') + R.count + ' / ' + n])]);
+    this.paint([this.head(this.segBar2()),
+      h('div', { cls: 'zs-main zs-left' }, [h('div', { cls: 'zs-cap' }, ['Свяжи по смыслу']), title, cols]),
+      h('div', { cls: 'zs-foot' }, [nx])], full ? nx : null);
+  };
+  SP.matchWord = function (i, ok) {
+    var R = this.round, w = R.words[i];
+    if (R.emitted[i]) return;
+    R.emitted[i] = true;
+    this.emitAnswer(hzOf(w), ok, 'match', R.off + i, { hz: hzOf(w), py: pyOf(w), ru: w.ru });
+  };
+  SP.matchTap = function (side, wi) {
+    var R = this.round, self = this;
+    if (this.ended || this.flashT || R.matched[wi]) return;
+    this.touch();
+    var sel = R.sel;
+    if (!sel || sel.side === side) {
+      R.sel = sel && sel.side === side && sel.wi === wi ? null : { side: side, wi: wi };
+      return this.renderMatch();
+    }
+    R.sel = null;
+    var lw = side === 'r' ? sel.wi : wi, rw = side === 'r' ? wi : sel.wi;
+    if (lw === rw) {
+      R.matched[lw] = true;
+      R.count++;
+      this.matchWord(lw, true);
+      return this.renderMatch();
+    }
+    this.matchWord(sel.wi, false); /* штрафуется только слово первой выбранной плитки */
+    R.flash = { l: lw, r: rw };
+    this.flashT = setTimeout(function () { self.clearFlash(); }, FLASH_MS);
+    this.renderMatch();
+  };
+  SP.clearFlash = function () {
+    if (this.flashT) { clearTimeout(this.flashT); this.flashT = null; }
+    if (this.round) this.round.flash = null;
+    if (!this.closed && !this.ended && this.round) this.renderMatch();
+  };
+  SP.nextRound = function () {
+    var R = this.round;
+    if (this.ended || !R || R.count < R.words.length) return;
+    this.touch();
+    this.ri++;
+    if (this.ri >= this.rounds.length) return this.finish({});
+    this.startRound();
+  };
+
   /* ---------------- итог ---------------- */
   function pct(x) { return Math.round(Math.max(0, Math.min(1, x || 0)) * 100); }
   function progBar(a, b, label) {
     var pa = Math.max(0, Math.min(100, a)), pb = Math.max(pa, Math.min(100, b));
     return h('div', { cls: 'zs-bar', role: 'img', 'aria-label': label }, [
       h('i', { style: 'width:' + pa.toFixed(1) + '%' }),
-      pb > pa ? h('i', { cls: 'gain', style: 'left:' + pa.toFixed(1) + '%;width:' + (pb - pa).toFixed(1) + '%' }) : null
+      pb > pa ? h('i', { cls: 'zs-gain', style: 'left:' + pa.toFixed(1) + '%;width:' + (pb - pa).toFixed(1) + '%' }) : null
     ]);
   }
   SP.bossPassed = function () {
@@ -823,13 +1443,14 @@
     var cnt;
     if (kind === 'boss') cnt = [[this.answers, 'вопросов'], [st.score, 'верно'], [this.answers - st.score, 'ошибок', 1]];
     else if (kind === 'tones') cnt = [[st.syl, 'слогов'], [st.sylOk, 'верно'], [st.best, 'лучшая серия']];
+    else if (NEWK[kind]) cnt = [[st.cards, kind === 'match' || kind === 'gdrill' ? 'слов' : 'заданий'], [st.ok, 'верно'], [st.miss, 'ошибок', 1]];
     else cnt = [[st.cards, 'карточек'], [st.ok, 'помню'], [st.miss, 'не вспомнил', 1]];
     kids.push(h('div', { cls: 'zs-cnt' }, cnt.map(function (c) {
-      return h('div', null, [h('b', { cls: c[2] && c[0] > 0 ? 'bad' : null }, [String(c[0])]), h('span', null, [c[1]])]);
+      return h('div', null, [h('b', { cls: c[2] && c[0] > 0 ? 'zs-bad' : null }, [String(c[0])]), h('span', null, [c[1]])]);
     })));
     if (kind === 'boss') {
       var pass = this.bossPassed();
-      kids.push(h('div', null, [h('span', { cls: 'zs-tag zs-verdict ' + (pass ? 'ok' : 'no') }, [pass ? 'Сдан' : 'Не сдан, нужно 80%'])]));
+      kids.push(h('div', null, [h('span', { cls: 'zs-tag zs-verdict ' + (pass ? 'zs-ok' : 'zs-no') }, [pass ? 'Сдан' : 'Не сдан, нужно 80%'])]));
     }
 
     var L = o.lesson, l0 = (S0.lessons || {})[L], l1 = (S1.lessons || {})[L];
@@ -861,7 +1482,7 @@
     }
 
     var again = btn('zs-btn', 'Ещё раз', function () { self.again(); });
-    var fin = btn('zs-btn pri', 'Готово', function () { self.done(); });
+    var fin = btn('zs-btn zs-pri', 'Готово', function () { self.done(); });
     this.xpEl = null;
     this.paint([h('div', { cls: 'zs-res', role: 'region', 'aria-label': 'Итог занятия' }, kids), h('div', { cls: 'zs-foot' }, [again, fin])], fin);
   };
@@ -869,7 +1490,7 @@
   SP.renderEmpty = function () {
     var self = this;
     var msg = this.kind === 'review' ? 'Нечего повторять' : 'Нет заданий';
-    var fin = btn('zs-btn pri', 'Готово', function () { self.done(); });
+    var fin = btn('zs-btn zs-pri', 'Готово', function () { self.done(); });
     this.xpEl = null;
     this.paint([h('div', { cls: 'zs-res zs-empty', role: 'region', 'aria-label': msg }, [msg]), h('div', { cls: 'zs-foot' }, [fin])], fin);
   };
@@ -881,7 +1502,7 @@
   };
 
   /* ---------------- экспорт ---------------- */
-  var KINDS = { topic: 1, review: 1, boss: 1, tones: 1 };
+  var KINDS = { topic: 1, review: 1, boss: 1, tones: 1, build: 1, cloze: 1, match: 1, gdrill: 1 };
   function mount(rootEl, opts) {
     opts = Object.assign({}, opts || {});
     if (!KINDS[opts.kind]) opts.kind = 'topic';

@@ -116,10 +116,10 @@
   .sec-h{display:flex;align-items:baseline;gap:8px}
   .sec-h .sub{margin-left:auto}
   .cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:end;height:130px}
-  .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
-  .col b{font-family:var(--serif);font-size:18px;font-weight:600}
-  .col i{display:block;width:30px;border-radius:3px 3px 0 0}
-  .col span{font-size:12px;color:var(--mute);text-align:center}
+  .cols > .col{display:flex;flex-direction:column;align-items:center;gap:6px;height:100%;justify-content:flex-end}
+  .cols > .col b{font-family:var(--serif);font-size:18px;font-weight:600}
+  .cols > .col i{display:block;width:30px;border-radius:3px 3px 0 0}
+  .cols > .col span{font-size:12px;color:var(--mute);text-align:center}
   .stg{display:flex;height:26px;background:var(--paper2)}
   .stg i{display:block;height:100%}
   .leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mute)}
@@ -136,11 +136,59 @@
   /* навигация */
   .nav{position:fixed;left:0;right:0;bottom:0;z-index:5;max-width:480px;margin:0 auto;background:var(--paper2);
     display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:6px max(4px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(4px,env(safe-area-inset-left))}
-  .nav>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;color:var(--mute);
-    text-decoration:none;font-size:11px;text-align:center}
+  .nav>*{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-height:50px;color:var(--ink2);
+    text-decoration:none;font-size:12px;text-align:center}
   .nav .cn{font-size:20px;line-height:1.2}
   .nav [aria-current="page"]{color:var(--red-d);font-weight:600}
   .nav [aria-current="page"] .cn{font-weight:700}
+  /* профиль в шапке «Сегодня» и возврат */
+  .prof{display:flex;flex-direction:column;align-items:center;gap:4px;min-height:44px;padding:2px 4px;flex:none}
+  .prof-t{font-size:12px;color:var(--ink2);line-height:1.2}
+  .back{display:inline-flex;align-items:center;gap:6px;min-height:44px;font-size:15px;color:var(--ink2);align-self:flex-start;padding-right:12px}
+  /* Грамматика */
+  .gr-q{display:flex;align-items:center;gap:10px;min-height:48px;padding:0 14px;background:var(--paper2);border-radius:12px;color:var(--ink2)}
+  .gr-q:focus-within{outline:2px solid var(--blue);outline-offset:2px}
+  .gr-q input{flex:1;min-width:0;min-height:44px;border:0;background:transparent;font:inherit;font-size:16px;color:var(--ink);outline:none;-webkit-appearance:none;appearance:none;border-radius:0}
+  .gr-q input::placeholder{color:var(--ink2);opacity:1}
+  .gr-q input::-webkit-search-cancel-button{-webkit-appearance:none}
+  .gr-empty{padding:12px 0}
+  .gr-h{margin:14px 0 0;padding-bottom:6px;border-bottom:1px solid var(--line);font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+  .gr-t{border-bottom:1px solid var(--line)}
+  .gr-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 0}
+  .gr-cn{display:block;font-family:var(--cn);font-weight:700;font-size:19px;line-height:1.3}
+  .gr-ru{display:block;font-size:14px;color:var(--ink2);line-height:1.3}
+  .gr-pc{font-size:13px;color:var(--ink2);flex:none}
+  .gr-row .chev{flex:none;color:var(--ink);transition:transform .15s}
+  .gr-t.open .gr-row .chev{transform:rotate(180deg)}
+  .gr-bar{height:3px;background:var(--paper2)}
+  .gr-bar i{display:block;height:100%;background:var(--ink)}
+  .gr-body{display:flex;flex-direction:column;gap:16px;padding:14px 0 6px}
+  .gr-rule{margin:0;font-size:16px;line-height:1.5}
+  .gr-pat{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:14px 8px;background:var(--paper2);border-radius:12px;padding:16px 12px}
+  .pi{display:flex;align-items:flex-start;gap:8px;white-space:nowrap}
+  .plus{color:var(--ink3);font-size:18px;line-height:50px}
+  .pw{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .pb{display:inline-block;white-space:nowrap;font-family:var(--cn);font-weight:900;font-size:26px;line-height:1.2;padding:8px 12px;min-height:50px;border-radius:6px;color:var(--ink)}
+  .pb.key{background:var(--red);color:var(--paper)}
+  .pb.verb{background:var(--ink);color:var(--paper)}
+  .pb.obj{padding:8px 4px;border-radius:0;border-bottom:2px solid var(--ink)}
+  .pb.res{border:2px solid var(--red);border-radius:8px;color:var(--red);padding:6px 10px}
+  .pb.plain{padding:8px 4px;font-weight:700}
+  .pl{font-size:12px;color:var(--ink2);white-space:nowrap}
+  .gr-ex .ex{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+  .gr-ex .ex:last-child{border-bottom:0}
+  .ex-cn{font-family:var(--cn);font-weight:500;font-size:22px;line-height:1.5}
+  .ex-py{font-size:13px;color:var(--ink2)}
+  .ex-ru{font-size:15px}
+  .m-key{background:var(--red);color:var(--paper);border-radius:4px;padding:0 3px;font-weight:700}
+  .m-obj{border-bottom:2px solid var(--ink)}
+  .m-verb{font-weight:900}
+  .m-res{color:var(--red);font-weight:700}
+  .spk{width:46px;height:46px;border-radius:50%;border:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center;flex:none;text-align:center}
+  .spk.on{background:var(--ink);color:var(--paper)}
+  .gr-cta{position:sticky;bottom:calc(var(--navh) + env(safe-area-inset-bottom));z-index:3;background:var(--paper);padding:10px 0 8px;box-shadow:0 -6px 0 var(--paper)}
+  .gr-train{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border-radius:12px;background:var(--ink);color:var(--paper);font-weight:600;font-size:16px;text-align:center}
+  .gr-train:disabled{opacity:.45}
   .session{position:fixed;inset:0;z-index:10;background:var(--paper);overflow:auto;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .session>div{max-width:480px;margin:0 auto;min-height:100%}
@@ -152,6 +200,7 @@
     <section class="tab" id="tab-today" aria-labelledby="h-today"><h1 class="vh" id="h-today">Сегодня</h1><div class="tab" id="today"></div></section>
     <section class="tab" id="tab-path" aria-labelledby="h-path" hidden><h1 class="vh" id="h-path">Путь</h1><div class="tab" id="path"></div></section>
     <section class="tab" id="tab-practice" aria-labelledby="h-practice" hidden><h1 class="vh" id="h-practice">Практика</h1><div id="practice"></div></section>
+    <section class="tab" id="tab-grammar" aria-labelledby="h-grammar" hidden><h1 class="vh" id="h-grammar">Грамматика</h1><div class="tab" id="grammar"></div></section>
     <section class="tab" id="tab-me" aria-labelledby="h-me" hidden><h1 class="vh" id="h-me">Профиль</h1><div class="tab" id="me"></div><div class="tab" id="me-sync"></div></section>
   </main>
   <section class="session" id="session" role="dialog" aria-modal="true" aria-label="Занятие" hidden><div id="session-root"></div></section>
@@ -160,7 +209,7 @@
     <button type="button" data-tab="path"><span class="cn" aria-hidden="true">路</span>Путь</button>
     <button type="button" data-tab="practice"><span class="cn" aria-hidden="true">练</span>Практика</button>
     <a href="./talk.html" data-tab-link="talk"><span class="cn" aria-hidden="true">说</span>Разговор</a>
-    <button type="button" data-tab="me"><span class="cn" aria-hidden="true">我</span>Профиль</button>
+    <button type="button" data-tab="grammar"><span class="cn" aria-hidden="true">法</span>Грамматика</button>
   </nav>
 </div>
 <script src="./progress.js"></script>
@@ -195,7 +244,7 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
   const SEAL_INFO = {
     words100: ['百', '100 слов'], words300: ['识', '300 слов'], words600: ['学', '600 слов'], hsk1: ['一', 'HSK 1'],
     boss1: ['印', 'Первый экзамен'], streak7: ['七', '7 дней'], streak30: ['月', '30 дней'],
-    talk_clean: ['话', 'Без поправок'], tones100: ['声', '100 тонов']
+    talk_clean: ['话', 'Без поправок'], tones100: ['声', '100 тонов'], grammar10: ['法', 'Грамматика']
   };
 
   /* ---- данные уроков ---- */
@@ -206,7 +255,9 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
   LESSONS.forEach(L => {
     BY_ID[L.id] = L;
     (L.topics || []).forEach((T, ti) => (T.words || []).forEach(w => {
-      WORDS.push({ id: w.id || w.hz, lesson: L.id, topic: ti });
+      const rec = { id: w.id || w.hz, lesson: L.id, topic: ti };
+      if (String(T.title_ru || '').trim().indexOf('Грамматика:') === 0) rec.g = true;   // грамматическая тема → state.grammar
+      WORDS.push(rec);
       DICT[w.id || w.hz] = Object.assign({ lesson: L.id, topic: ti }, w);
     }));
   });
@@ -217,6 +268,16 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
   /* ---- синхронизация ---- */
   const S = window.ZhSync || null;
   let state = null, events = [], tab = 'today', expanded = null, refreshTimer = null;
+  let GRAMMAR = null, SENT = null, grOpen = null, grQuery = '';   // grammar.topics и sentences.items (нет файла — null)
+  async function loadJson(url) {
+    try { const r = await fetch(url); if (!r || !r.ok) return null; return await r.json(); } catch (e) { return null; }
+  }
+  const isMap = o => !!o && typeof o === 'object' && !Array.isArray(o);
+  async function loadExtra() {
+    const r = await Promise.all([loadJson('./grammar.json'), loadJson('./sentences.json')]);
+    GRAMMAR = r[0] && isMap(r[0].topics) ? r[0].topics : null;
+    SENT = r[1] && isMap(r[1].items) ? r[1].items : null;
+  }
   function hasKey() { return !!lsGet('zh_talk_key'); }
   function captureKey() {
     const m = /(?:^#|[#&])key=([^&]+)/.exec(location.hash || '');
@@ -271,6 +332,7 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
     cnNum: cnNum, current: current,
     get state() { return state; }, get events() { return events; }, refresh: refresh,
     words: WORDS, hsk: HSK, lessonWords: lessonWords,
+    get grammar() { return GRAMMAR; }, get sentences() { return SENT; },
     topicTitle: (id, ti) => { const T = BY_ID[id] && (BY_ID[id].topics || [])[ti]; return T ? shortTitle(T.title_ru) : ''; }
   };
   function legacyUrl(kind, o) {
@@ -301,18 +363,24 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       box.hidden = false;
       document.body.style.overflow = 'hidden';
       lockOutside(box, true);
-      const words = kind === 'review' || kind === 'tones' ? Object.values(DICT)
-        : lessonWords(o.lesson, kind === 'topic' ? o.topic : null);
+      const all = kind === 'review' || kind === 'tones' || kind === 'build' || kind === 'cloze' || kind === 'match';
+      const words = all ? Object.values(DICT) : lessonWords(o.lesson, kind === 'topic' || kind === 'gdrill' ? o.topic : null);
+      const extra = {};
+      if (all && kind !== 'review' && kind !== 'tones' || kind === 'gdrill') { extra.sentences = SENT; extra.grammar = GRAMMAR; }
+      if (kind === 'gdrill') {
+        const gt = grTopics().find(t => t.key === o.key);
+        extra.topicKey = o.key; extra.topicTitle = { cn: gt ? gt.cn : '', ru: gt ? gt.ru : '' };
+      }
       try {
-        Z.mount(root, {
+        Z.mount(root, Object.assign({
           kind: kind, lesson: o.lesson || null, topic: o.topic == null ? null : o.topic, words: words, state: state,
           record: (k, f) => S ? S.record(k, f) : null,
           onDone: () => { lockOutside(box, false); box.hidden = true; root.innerHTML = ''; document.body.style.overflow = ''; refresh(); }
-        });
+        }, extra));
       } catch (e) { console.error('Тушь: занятие', e); lockOutside(box, false); box.hidden = true; document.body.style.overflow = ''; }
       return;
     }
-    if (kind === 'tones') return;
+    if (kind === 'tones' || kind === 'build' || kind === 'cloze' || kind === 'match' || kind === 'gdrill') return;
     const url = legacyUrl(kind, o);
     if (url) App.navigate(url);
   }
@@ -340,7 +408,7 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
     const w = dayWord();
     let h = '<header class="hd"><div class="grow"><div class="t1">' + wd + '</div><div class="sub" data-k="streak">серия ' + s.streak + ' ' + plural(s.streak, 'день', 'дня', 'дней') +
       (s.freezes ? ' · ' + s.freezes + ' ' + plural(s.freezes, 'заморозка', 'заморозки', 'заморозок') : '') + '</div></div>' +
-      '<button type="button" class="lvl" data-go="me" data-k="level" aria-label="Уровень ' + s.level + '">' + cnNum(s.level) + '<br>级</button></header>';
+      '<button type="button" class="prof" data-go="me" aria-label="Профиль, уровень ' + s.level + '"><span class="lvl" data-k="level">' + cnNum(s.level) + '<br>级</span><span class="prof-t">Профиль</span></button></header>';
     h += '<section class="goal rule"><div class="enso-hz">' + ensoSvg(mins / goal, 'Цель дня: ' + mins + ' из ' + goal + ' минут') +
       (w ? '<span aria-hidden="true">' + esc(w.hz) + '</span>' : '') + '</div>' +
       '<div class="grow" style="display:flex;flex-direction:column;gap:6px"><div class="sub">Цель дня</div>' +
@@ -433,6 +501,9 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
     const c = current(), due = (state.due || []).length, z = !!(window.ZhSessions && window.ZhSessions.mount);
     let h = '<button type="button" class="pr" data-act="review"><span class="g" aria-hidden="true">复</span><span class="grow n">Повторение</span><span class="sub" data-k="pr-due">' + due + '</span></button>';
     h += '<button type="button" class="pr" data-act="tones"' + (z ? '' : ' disabled') + '><span class="g" aria-hidden="true">声</span><span class="grow n">Тоны</span></button>';
+    [['build', '句', 'Предложения'], ['cloze', '填', 'Пропуски'], ['match', '配', 'Пары']].forEach(r => {
+      h += '<button type="button" class="pr" data-act="' + r[0] + '"' + (z && (SENT || r[0] === 'match') ? '' : ' disabled') + '><span class="g" aria-hidden="true">' + r[1] + '</span><span class="grow n">' + r[2] + '</span></button>';
+    });
     if (c) {
       const b = c.st.boss || { passed: false, best: 0 };
       h += '<button type="button" class="pr" data-act="boss" data-lesson="' + esc(c.lesson.id) + '"><span class="g" aria-hidden="true" style="color:' + (b.passed ? 'var(--red)' : 'inherit') + '">印</span>' +
@@ -454,10 +525,12 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
   function renderMe() {
     const s = state;
     const next = s.nextLevelXp;
-    let h = '<header class="me-h rule"><span class="num" aria-hidden="true">' + cnNum(s.level) + '</span><div class="grow">' +
+    let h = '<button type="button" class="back" data-go="today"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Сегодня</button>' +
+      '<header class="me-h rule"><span class="num" aria-hidden="true">' + cnNum(s.level) + '</span><div class="grow">' +
       '<div class="serif" style="font-size:20px;font-weight:600" data-k="level">Уровень ' + s.level + '</div>' +
       '<div class="sub" data-k="xp">' + fmt(s.xp) + ' XP · ' + (next ? 'до ' + (s.level + 1) + '-го ' + fmt(next - s.levelXp) : 'максимум') + '</div>' +
       '<div class="xpbar" role="img" aria-label="' + (next ? 'До следующего уровня ' + pct(s.levelXp / next) : 'Максимальный уровень') + '"><i style="width:' + (next ? Math.round(s.levelXp / next * 100) : 100) + '%"></i></div></div></header>';
+    if (GRAMMAR && s.grammar && s.grammar.total > 0) h += '<div class="sec" data-k="gram" style="border-top:0;padding-top:12px"><span>Грамматика: <b>' + (s.grammar.mastered || 0) + ' из ' + s.grammar.total + '</b> тем</span></div>';
     const hk = Object.keys(s.hsk || {}).sort(), cols = ['#1c1a17', '#5b564d', '#8a8170'];
     if (hk.length) {
       h += '<section style="display:flex;flex-direction:column;gap:10px"><h2>HSK</h2><div class="cols">' + hk.map((k, i) => {
@@ -494,6 +567,94 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
         return '<div data-seal="' + esc(id) + '" data-on="' + on + '"><span class="seal ' + (on ? 'on' : 'off') + '" role="img" aria-label="' + esc(inf[1]) + (on ? ': получена' : ': не получена') + '" style="transform:rotate(' + (on ? [-4, 3, -2, 2][i % 4] : 0) + 'deg)">' + inf[0] + '</span>' + esc(inf[1]) + '</div>';
       }).join('') + '</div></section>';
     $('#me').innerHTML = h;
+  }
+
+  /* ---- Грамматика ---- */
+  const GR_PREFIX = /^\s*Грамматика\s*:\s*/;
+  const cap = t => t.charAt(0).toUpperCase() + t.slice(1);
+  const CHEV = '<svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+  const SPK = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7"/></svg>';
+  const SEARCH = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>';
+  function grTopics() {           // темы с записью в grammar.json; свежий урок сверху, внутри урока по порядку
+    const out = [];
+    if (!GRAMMAR) return out;
+    LESSONS.slice().reverse().forEach(L => (L.topics || []).forEach((T, ti) => {
+      const key = L.id + ':' + ti, g = GRAMMAR[key];
+      if (!g) return;
+      const ru0 = cap(String(T.title_ru || '').replace(GR_PREFIX, '').trim());
+      const ttl = typeof g.title === 'string' ? g.title.trim() : '';      // короткое русское название из grammar.json
+      const ru = ttl || ru0;
+      const cn = String(T.title_cn || '').replace(/^\s*语法\s*[:：]\s*/, '').trim() || ru0;
+      out.push({ key: key, lesson: L, ti: ti, cn: cn, ru: ru, ru0: ru0, g: g });
+    }));
+    return out;
+  }
+  function grShare(key) {
+    const t = state && state.grammar && state.grammar.topics && state.grammar.topics[key];
+    return t ? Math.max(0, Math.min(1, Number(t.share) || 0)) : 0;
+  }
+  const PK = /^(key|obj|verb|res|plain)$/;
+  function patternHtml(p) {
+    if (!Array.isArray(p) || !p.length) return '';
+    return '<div class="gr-pat" data-k="gr-pat">' + p.map((b, i) => {
+      const k = PK.test(b && b.k) ? b.k : 'plain';
+      return '<div class="pi">' + (i ? '<span class="plus" aria-hidden="true">+</span>' : '') +
+        '<div class="pw"><span class="pb ' + k + '">' + esc(b && b.t) + '</span>' + (b && b.l ? '<span class="pl">' + esc(b.l) + '</span>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }
+  function markedCn(ex) {
+    const ch = Array.from(String(ex.cn || ''));
+    const ms = (Array.isArray(ex.marks) ? ex.marks : []).filter(m => Array.isArray(m) && m[0] >= 0 && m[1] > m[0] && /^(key|obj|verb|res)$/.test(m[2])).sort((a, b) => a[0] - b[0]);
+    let h = '', i = 0;
+    ms.forEach(m => {
+      if (m[0] < i || m[0] >= ch.length) return;
+      const e = Math.min(m[1], ch.length);
+      h += esc(ch.slice(i, m[0]).join('')) + '<span class="m-' + m[2] + '">' + esc(ch.slice(m[0], e).join('')) + '</span>';
+      i = e;
+    });
+    return h + esc(ch.slice(i).join(''));
+  }
+  function exHtml(ex) {
+    return '<div class="ex"><div class="grow"><div class="ex-cn" lang="zh-CN">' + markedCn(ex) + '</div>' +
+      (ex.py ? '<div class="ex-py">' + esc(ex.py) + '</div>' : '') + (ex.ru ? '<div class="ex-ru">' + esc(ex.ru) + '</div>' : '') + '</div>' +
+      '<button type="button" class="spk" data-act="gsay" data-hz="' + esc(ex.cn) + '" aria-label="Произнести: ' + esc(ex.cn) + '">' + SPK + '</button></div>';
+  }
+  function grTopicHtml(t, open) {
+    const p = Math.round(grShare(t.key) * 100), z = !!(window.ZhSessions && window.ZhSessions.mount);
+    let h = '<section class="gr-t' + (open ? ' open' : '') + '" data-key="' + esc(t.key) + '">' +
+      '<button type="button" class="gr-row" data-act="gr-toggle" data-key="' + esc(t.key) + '" aria-expanded="' + open + '" aria-label="' +
+      esc(t.cn + ', ' + t.ru + ', освоено ' + p + '%') + '"><span class="grow"><span class="gr-cn">' + esc(t.cn) + '</span><span class="gr-ru">' + esc(t.ru) +
+      '</span></span><span class="gr-pc" data-k="gr-pc">' + p + '%</span>' + CHEV + '</button>' +
+      '<div class="gr-bar" aria-hidden="true"><i style="width:' + p + '%"></i></div>';
+    if (open) {
+      const g = t.g;
+      h += '<div class="gr-body">' + (g.rule ? '<p class="gr-rule">' + esc(g.rule) + '</p>' : '') + patternHtml(g.pattern) +
+        '<div class="gr-ex">' + (Array.isArray(g.examples) ? g.examples : []).map(exHtml).join('') + '</div></div>' +
+        '<div class="gr-cta"><button type="button" class="gr-train" data-act="gdrill" data-key="' + esc(t.key) + '"' + (z ? '' : ' disabled') + '>Тренировать ' + ARROW + '</button></div>';
+    }
+    return h + '</section>';
+  }
+  function renderGrList() {
+    const box = $('#gr-list');
+    if (!box) return;
+    const q = grQuery.trim().toLowerCase();
+    let h = '', last = null, n = 0;
+    grTopics().filter(t => !q || (t.cn + ' ' + t.ru + ' ' + t.ru0).toLowerCase().indexOf(q) >= 0).forEach(t => {
+      if (last !== t.lesson.id) { last = t.lesson.id; h += '<h2 class="gr-h" data-lesson="' + esc(last) + '">Урок ' + t.lesson.number + ' · ' + cnNum(t.lesson.number) + '</h2>'; }
+      h += grTopicHtml(t, grOpen === t.key); n++;
+    });
+    box.innerHTML = n ? h : '<p class="sub gr-empty" data-k="gr-none">' + (q ? 'Ничего не найдено' : 'Нет данных') + '</p>';
+  }
+  function renderGrammar() {
+    const box = $('#grammar');
+    if (!box) return;
+    if (!GRAMMAR) { box.dataset.shell = ''; box.innerHTML = '<p class="sub gr-empty" data-k="gr-none">Нет данных</p>'; return; }
+    if (box.dataset.shell !== '1') {
+      box.dataset.shell = '1';
+      box.innerHTML = '<label class="gr-q">' + SEARCH + '<span class="vh">Поиск по темам</span><input id="gr-q" type="search" placeholder="把, 了, сравнение…" aria-label="Поиск по темам" autocomplete="off" autocapitalize="off" spellcheck="false"></label><div id="gr-list"></div>';
+      $('#gr-q').value = grQuery;
+    }
+    renderGrList();
   }
 
   /* ---- ключ синхронизации (в приложении с экрана «Домой» своё хранилище — ключ вводится здесь) ---- */
@@ -548,10 +709,10 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
   }
 
   /* ---- вкладки ---- */
-  const TABS = ['today', 'path', 'practice', 'me'];
+  const TABS = ['today', 'path', 'practice', 'grammar', 'me'];
   function render() {
     if (!state) return;
-    renderToday(); renderPath(); renderPractice(); renderMe(); renderSync();
+    renderToday(); renderPath(); renderPractice(); renderGrammar(); renderMe(); renderSync();
     showTab(tab, false);
   }
   function showTab(name, push) {
@@ -559,7 +720,7 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
     tab = name;
     TABS.forEach(t => { $('#tab-' + t).hidden = t !== name; });
     document.querySelectorAll('.nav [data-tab]').forEach(b => {
-      if (b.dataset.tab === name) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');
+      if (b.dataset.tab === (name === 'me' ? 'today' : name)) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current');   // «Профиль» открывается из «Сегодня»
     });
     if (push) { try { history.replaceState(null, '', '#' + name); } catch (e) { /* file:// */ } window.scrollTo(0, 0); }
   }
@@ -579,7 +740,22 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
     const a = el.dataset.act, lesson = el.dataset.lesson, topic = el.dataset.topic != null ? Number(el.dataset.topic) : null;
     if (a === 'toggle') { expanded = expanded === lesson ? '' : lesson; renderPath(); const b = $('.les[data-lesson="' + lesson + '"] .les-h'); if (b) b.focus(); return; }
     if (a === 'say') return say(el.dataset.hz);
-    if (a === 'review' || a === 'tones') return launch(a, {});
+    if (a === 'gsay') { say(el.dataset.hz); el.classList.add('on'); setTimeout(() => el.classList.remove('on'), 700); return; }
+    if (a === 'gr-toggle') {
+      const key = el.dataset.key;
+      grOpen = grOpen === key ? null : key; renderGrList();
+      const b = document.querySelector('.gr-row[data-key="' + key + '"]');
+      if (b) {
+        b.focus({ preventScroll: true });
+        if (grOpen === key && typeof window.scrollTo === 'function') window.scrollTo({ top: Math.max(0, b.getBoundingClientRect().top + window.scrollY - 8) });   // строка наверх экрана: тело темы не уходит под «Тренировать»
+      }
+      return;
+    }
+    if (a === 'gdrill') {
+      const key = el.dataset.key, i = key.lastIndexOf(':');
+      return launch('gdrill', { lesson: key.slice(0, i), topic: Number(key.slice(i + 1)), key: key });
+    }
+    if (a === 'review' || a === 'tones' || a === 'build' || a === 'cloze' || a === 'match') return launch(a, {});
     if (a === 'boss') return launch('boss', { lesson: lesson });
     if (a === 'topic') return launch('topic', { lesson: lesson, topic: topic });
     if (a === 'lesson') {
@@ -587,10 +763,14 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       return launch('topic', { lesson: lesson, topic: ti < 0 ? 0 : ti });
     }
   });
+  document.addEventListener('input', ev => {
+    if (ev.target && ev.target.id === 'gr-q') { grQuery = ev.target.value; renderGrList(); }
+  });
   window.addEventListener('hashchange', () => { captureKey(); const h = (location.hash || '').slice(1); if (TABS.indexOf(h) >= 0) showTab(h, false); });
 
   async function boot() {
     captureKey();
+    const extra = loadExtra();          // grammar.json / sentences.json: нет файла — приложение работает как раньше
     const h0 = (location.hash || '').slice(1);
     if (TABS.indexOf(h0) >= 0) tab = h0;
     if (S) {
@@ -599,6 +779,8 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       try { if (S.onChange) S.onChange(scheduleRefresh); } catch (e) { /* без подписки */ }
     }
     await refresh();
+    // грамматика не блокирует запуск и синхронизацию: данные догрузились (или нет) — просто перерисовываем
+    extra.catch(() => {}).then(() => { if (state) render(); });
     if (S && hasKey()) {
       syncStatus('проверяю…');
       try {

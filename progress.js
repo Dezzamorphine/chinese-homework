@@ -9,7 +9,8 @@
  *  1. srs_seed: сначала сливаются ВСЕ seed-события (по слову побеждает больший n, затем больший d, затем
  *     больший b, затем больший l — порядок seed не важен), потом поверх применяются answer в порядке (ts, id).
  *  2. answer любого mode обновляет SRS (как grade() старых страниц: n++ всегда, l++ при ошибке).
- *  3. XP за answer: mode learn/card/test/review — база 2 (review в таблице XP не назван, считаем как карточку);
+ *  3. XP за answer: mode learn/card/test/review и режимы грамматики build/cloze/match/fix (GRAMMAR_CONTRACT.md §4) —
+ *     база 2 (review в таблице XP не назван, считаем как карточку);
  *     первый в жизни ok по слову — 5, ok по просроченному (d < day до ответа) — 3; boss/tone/listen — 1 без
  *     надбавок; неизвестный mode — 0. «Первый в жизни ok» — у слова нет ни одного прежнего ok-ответа любого
  *     mode и в слитом seed b < 1. Потолок «3 раза в день» считает только ответы, принёсшие XP > 0.
@@ -35,6 +36,12 @@
  *     tones100 — 100 ok-событий kind=tone; talk_clean — сессия talk_turn, где у всех реплик corrected === false.
  * 10. stages считаются по объединению слов из words и записей srs; new — слова из words без записи.
  * 11. boss.best — лучшая доля score/total (0..1); XP 100 только при первом score/total ≥ 0.8 по уроку.
+ * 12. Грамматика: words[].g === true помечает слово грамматической темы. state.grammar = {topics, mastered, total}:
+ *     ключ темы "<lesson>:<topic>", passed/strength — как у state.lessons[].topics (по g-словам темы), share — доля
+ *     g-слов со ступенью familiar+ (b ≥ 3), 0..1; тема освоена,
+ *     если ≥ 80 % её g-слов имеют b ≥ 3. total — число тем с g-словами. state.grammar.mastered — по ТЕКУЩЕМУ состоянию.
+ *     Печать grammar10 — «постоянная», как остальные: выдаётся, если хоть в один момент replay (включая srs_seed)
+ *     было ≥ 10 освоенных тем одновременно (grammarMax), и больше не снимается.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -46,7 +53,9 @@
   var B_MAX = IV.length - 1;
   var DAY_MS = 86400000;
   var MAX_LEVEL = 50;
-  var XP_BASE2 = { learn: 1, card: 1, test: 1, review: 1 };
+  var XP_BASE2 = { learn: 1, card: 1, test: 1, review: 1, build: 1, cloze: 1, match: 1, fix: 1 };
+  var GRAMMAR_MASTER_NUM = 4, GRAMMAR_MASTER_DEN = 5; // освоена тема: ≥ 80 % слов со ступенью familiar+ (b ≥ 3)
+  var GRAMMAR_SEAL_TOPICS = 10;
   var XP_BASE1 = { boss: 1, tone: 1, listen: 1 };
   var WORD_XP_TIMES_PER_DAY = 3;
   var TALK_XP = 3, TALK_XP_DAY_CAP = 60, TONE_XP = 1, BOSS_XP = 100, BOSS_PASS = 0.8;
@@ -54,7 +63,7 @@
   var DEFAULT_GOAL = 10;
   var BOSS_SIZE = 25;
   var TEST_TYPES = ['zh2ru', 'ru2zh', 'audio', 'py'];
-  var SEALS = ['words100', 'words300', 'words600', 'hsk1', 'boss1', 'streak7', 'streak30', 'talk_clean', 'tones100'];
+  var SEALS = ['words100', 'words300', 'words600', 'hsk1', 'boss1', 'streak7', 'streak30', 'talk_clean', 'tones100', 'grammar10'];
   var MATURE_SEALS = [['words100', 100], ['words300', 300], ['words600', 600]];
 
   function dayOf(ts, tz) { return Math.floor((ts + (tz || 0) * 60000) / DAY_MS); }
@@ -103,8 +112,9 @@
       if (!L) { L = { id: lesson, ids: [], set: new Set(), topics: [] }; lessons.set(lesson, L); }
       if (!L.set.has(w.id)) { L.set.add(w.id); L.ids.push(w.id); }
       var key = lesson + '\u0001' + ti, T = topicByKey.get(key);
-      if (!T) { T = { lesson: lesson, topic: ti, ids: [], set: new Set() }; topicByKey.set(key, T); topics.push(T); L.topics.push(T); }
+      if (!T) { T = { lesson: lesson, topic: ti, ids: [], set: new Set(), gids: [], gset: new Set() }; topicByKey.set(key, T); topics.push(T); L.topics.push(T); }
       if (!T.set.has(w.id)) { T.set.add(w.id); T.ids.push(w.id); }
+      if (w.g === true && !T.gset.has(w.id)) { T.gset.add(w.id); T.gids.push(w.id); } // слово грамматической темы
     });
     return { lessons: lessons, topics: topics, ids: ids };
   }
@@ -148,8 +158,22 @@
     var hsk1 = hsk && Array.isArray(hsk['1']) ? new Set(hsk['1']) : null;
     var matureNow = 0, matureMax = 0, hsk1Known = 0, hsk1Reached = false;
     srs.forEach(function (r, hz) { if (r.b >= 6) matureNow++; if (hsk1 && hsk1.has(hz) && r.b >= 3) hsk1Known++; });
+    // грамматические темы: сколько g-слов темы на ступени familiar+ и сколько тем освоено сейчас / максимум за replay
+    var gOf = new Map(), gKnownBy = new Map(), grammarNow = 0, grammarMax = 0;
+    function gIsMastered(T) { return gKnownBy.get(T) * GRAMMAR_MASTER_DEN >= T.gids.length * GRAMMAR_MASTER_NUM; }
+    idx.topics.forEach(function (T) {
+      if (!T.gids.length) return;
+      var known = 0;
+      T.gids.forEach(function (hz) {
+        var arr = gOf.get(hz); if (!arr) { arr = []; gOf.set(hz, arr); } arr.push(T);
+        var r = srs.get(hz); if (r && r.b >= 3) known++;
+      });
+      gKnownBy.set(T, known);
+      if (gIsMastered(T)) grammarNow++;
+    });
     function checkMarks() {
       if (matureNow > matureMax) matureMax = matureNow;
+      if (grammarNow > grammarMax) grammarMax = grammarNow;
       if (hsk1 && hsk1.size > 0 && hsk1Known === hsk1.size) hsk1Reached = true;
     }
     checkMarks();
@@ -243,6 +267,12 @@
         else { rec.l++; rec.b = Math.max(0, rec.b - 2); rec.d = day; }
         if ((oldB >= 6) !== (rec.b >= 6)) matureNow += rec.b >= 6 ? 1 : -1;
         if (hsk1 && hsk1.has(hz) && (oldB >= 3) !== (rec.b >= 3)) hsk1Known += rec.b >= 3 ? 1 : -1;
+        if (gOf.has(hz) && (oldB >= 3) !== (rec.b >= 3)) gOf.get(hz).forEach(function (T) {
+          var was = gIsMastered(T);
+          gKnownBy.set(T, gKnownBy.get(T) + (rec.b >= 3 ? 1 : -1));
+          var now = gIsMastered(T);
+          if (was !== now) grammarNow += now ? 1 : -1;
+        });
         checkMarks();
 
         var x = 0;
@@ -319,6 +349,18 @@
         boss: br ? { passed: br.passed, best: br.best } : { passed: false, best: 0 } };
     });
 
+    // грамматика: темы, у которых есть слова с g:true (считаем по этим словам)
+    var grammarTopics = {}, grammarMastered = 0, grammarTotal = 0;
+    idx.topics.forEach(function (T) {
+      if (!T.gids.length) return;
+      var a = avgOver(T.gids, srs, today, everOk), known = 0;
+      T.gids.forEach(function (hz) { var r = srs.get(hz); if (r && r.b >= 3) known++; });
+      var mastered = known * GRAMMAR_MASTER_DEN >= T.gids.length * GRAMMAR_MASTER_NUM;
+      grammarTopics[T.lesson + ':' + T.topic] = { passed: a.passed, strength: a.strength, share: known / T.gids.length, mastered: mastered };
+      grammarTotal++;
+      if (mastered) grammarMastered++;
+    });
+
     // ступени, due, srs наружу
     var stages = { new: 0, learning: 0, familiar: 0, strong: 0, mature: 0 };
     idx.ids.forEach(function (hz) { if (!srs.has(hz)) stages.new++; });
@@ -344,6 +386,7 @@
     MATURE_SEALS.forEach(function (m) { if (matureMax >= m[1]) got.add(m[0]); });
     if (hsk1Reached) got.add('hsk1');
     boss.forEach(function (b) { if (b.passed) got.add('boss1'); });
+    if (grammarMax >= GRAMMAR_SEAL_TOPICS) got.add('grammar10'); // постоянная: по максимуму за replay, не по текущему grammarMastered
     if (maxStreak >= 7) got.add('streak7');
     if (maxStreak >= 30) got.add('streak30');
     talkSessions.forEach(function (s) { if (s.clean) got.add('talk_clean'); });
@@ -379,6 +422,7 @@
       todayMinutes: todayMinutes, goalMinutes: goal, goalDone: todayMinutes >= goal,
       quests: quests,
       lessons: lessonsOut,
+      grammar: { topics: grammarTopics, mastered: grammarMastered, total: grammarTotal },
       stages: stages,
       hsk: hskOut,
       seals: seals,
