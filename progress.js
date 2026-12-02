@@ -78,8 +78,74 @@
   function strengthOf(rec, today) {
     if (!rec) return 0;
     var s = rec.b / B_MAX;
+    if (isNum(rec.s) && isNum(rec.lr)) return s * Math.min(1, retrievability(today - rec.lr, rec.s) / FSRS_RETENTION);
     if (rec.d < today) s *= Math.pow(0.5, (today - rec.d) / Math.max(IV[rec.b], 1));
     return s;
+  }
+
+  /* ---- FSRS-5 (как в Anki с 23.10): параметры по умолчанию, целевая вероятность вспомнить 0,9 ----
+     Оценка: верно → Good (3), ошибка → Again (1). Все ответы по элементу за локальный день сводятся в ОДНО
+     повторение от состояния на начало дня (была ошибка → Again), поэтому повторы в один день интервал не раздувают. */
+  var FSRS_W = [0.40255, 1.18385, 3.173, 15.69105, 7.1949, 0.5345, 1.4604, 0.0046, 1.54575, 0.1192, 1.01925,
+    1.9395, 0.11, 0.29605, 2.2698, 0.2315, 2.9898, 0.51655, 0.6621];
+  var FSRS_DECAY = -0.5, FSRS_FACTOR = 19 / 81, FSRS_RETENTION = 0.9, FSRS_MAX_IVL = 365, FSRS_MIN_S = 0.1;
+  function clampD(d) { return Math.max(1, Math.min(10, d)); }
+  function retrievability(t, s) {
+    if (!isNum(s) || s <= 0) return 0;
+    return Math.pow(1 + FSRS_FACTOR * Math.max(0, t) / s, FSRS_DECAY);
+  }
+  function initD(g) { return clampD(FSRS_W[4] - Math.exp(FSRS_W[5] * (g - 1)) + 1); }
+  function nextD(d, g) {
+    var d1 = d + (-FSRS_W[6] * (g - 3)) * (10 - d) / 9;
+    return clampD(FSRS_W[7] * initD(4) + (1 - FSRS_W[7]) * d1);
+  }
+  function nextS(s, d, t, g) {
+    var W = FSRS_W, out;
+    if (t <= 0) out = s * Math.exp(W[17] * (g - 3 + W[18]));
+    else {
+      var r = retrievability(t, s);
+      if (g === 1) out = Math.min(W[11] * Math.pow(d, -W[12]) * (Math.pow(s + 1, W[13]) - 1) * Math.exp(W[14] * (1 - r)),
+        s / Math.exp(W[17] * W[18]));
+      else out = s * (1 + Math.exp(W[8]) * (11 - d) * Math.pow(s, -W[9]) * (Math.exp(W[10] * (1 - r)) - 1));
+    }
+    return Math.max(FSRS_MIN_S, Math.min(out, 36500));
+  }
+  function ivlOf(s) {
+    var v = s / FSRS_FACTOR * (Math.pow(FSRS_RETENTION, 1 / FSRS_DECAY) - 1);
+    return Math.max(1, Math.min(FSRS_MAX_IVL, Math.round(v)));
+  }
+  function bOfS(s) { var b = 0; for (var i = 1; i <= B_MAX; i++) if (s >= IV[i]) b = i; return b; }
+  /* перенос записи seed (b,d,n,l) в FSRS: стабильность = старый интервал ступени, последний повтор = d − интервал */
+  function seedFsrs(r) {
+    var iv = IV[r.b];
+    r.s = Math.max(0.5, iv);
+    r.lr = r.d - iv;
+    r.df = clampD(5 + 4 * (r.n > 0 ? Math.min(1, r.l / r.n) : 0));
+    return r;
+  }
+  /* одно повторение дня: состояние на начало дня (pre) + свёртка всех ответов дня в одну оценку */
+  function fsrsAnswer(rec, day, ok) {
+    if (rec.dd !== day) { rec.dd = day; rec.bad = false; rec.pre = isNum(rec.s) ? { s: rec.s, df: rec.df, lr: rec.lr } : null; }
+    if (!ok) rec.bad = true;
+    var g = rec.bad ? 1 : 3, pre = rec.pre;
+    if (!pre) { rec.s = FSRS_W[g - 1]; rec.df = initD(g); }
+    else { rec.s = nextS(pre.s, pre.df, day - pre.lr, g); rec.df = nextD(pre.df, g); }
+    rec.lr = day;
+    rec.d = g === 1 ? day + 1 : day + ivlOf(rec.s);
+    rec.b = bOfS(rec.s);
+  }
+  /* порядок повторения: просроченные (d ≤ today) по возрастанию вероятности вспомнить, затем остальные, не
+     повторённые сегодня, тоже по возрастанию вероятности («давно не повторял» — первыми) */
+  function rankQueue(map, today) {
+    var dueL = [], rest = [];
+    map.forEach(function (r, k) {
+      if (!isNum(r.s) || !isNum(r.lr)) return;
+      var x = [retrievability(today - r.lr, r.s), k];
+      if (r.d <= today) dueL.push(x); else if (r.lr < today) rest.push(x);
+    });
+    var cmp = function (a, b) { return a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); };
+    dueL.sort(cmp); rest.sort(cmp);
+    return { due: dueL.map(function (x) { return x[1]; }), rest: rest.map(function (x) { return x[1]; }) };
   }
   function levelCost(L) { return 200 + 100 * L; }
   function levelFromXp(xp) {
@@ -152,14 +218,14 @@
         if (!c || seedBetter(r, c)) srs.set(hz, r);
       });
     });
-    srs.forEach(function (r, hz) { if (r.b >= 1) everOk.add(hz); });
+    srs.forEach(function (r, hz) { seedFsrs(r); if (r.b >= 1) everOk.add(hz); });
 
     // счётчики для постоянных печатей
     var hsk1 = hsk && Array.isArray(hsk['1']) ? new Set(hsk['1']) : null;
     var matureNow = 0, matureMax = 0, hsk1Known = 0, hsk1Reached = false;
     srs.forEach(function (r, hz) { if (r.b >= 6) matureNow++; if (hsk1 && hsk1.has(hz) && r.b >= 3) hsk1Known++; });
     // грамматические темы: сколько g-слов темы на ступени familiar+ и сколько тем освоено сейчас / максимум за replay
-    var gOf = new Map(), gKnownBy = new Map(), grammarNow = 0, grammarMax = 0;
+    var gOf = new Map(), gKnownBy = new Map(), grammarNow = 0, grammarMax = 0, gSrs = new Map();
     function gIsMastered(T) { return gKnownBy.get(T) * GRAMMAR_MASTER_DEN >= T.gids.length * GRAMMAR_MASTER_NUM; }
     idx.topics.forEach(function (T) {
       if (!T.gids.length) return;
@@ -263,8 +329,15 @@
         var oldB = rec ? rec.b : -1, wasOverdue = rec ? rec.d < day : false, first = ok && !everOk.has(hz);
         if (!rec) { rec = { b: 0, d: day, n: 0, l: 0 }; srs.set(hz, rec); }
         rec.n++;
-        if (ok) { rec.b = Math.min(rec.b + 1, B_MAX); rec.d = day + IV[rec.b]; }
-        else { rec.l++; rec.b = Math.max(0, rec.b - 2); rec.d = day; }
+        if (!ok) rec.l++;
+        fsrsAnswer(rec, day, ok);
+        if (gOf.has(hz)) gOf.get(hz).forEach(function (T) {
+          var gk = T.lesson + ':' + T.topic, gr = gSrs.get(gk);
+          if (!gr) { gr = { b: 0, d: day, n: 0, l: 0 }; gSrs.set(gk, gr); }
+          if (gr.dd !== day || gr.dw !== hz) { gr.n++; gr.dw = hz; }
+          if (!ok) gr.l++;
+          fsrsAnswer(gr, day, ok);
+        });
         if ((oldB >= 6) !== (rec.b >= 6)) matureNow += rec.b >= 6 ? 1 : -1;
         if (hsk1 && hsk1.has(hz) && (oldB >= 3) !== (rec.b >= 3)) hsk1Known += rec.b >= 3 ? 1 : -1;
         if (gOf.has(hz) && (oldB >= 3) !== (rec.b >= 3)) gOf.get(hz).forEach(function (T) {
@@ -356,7 +429,9 @@
       var a = avgOver(T.gids, srs, today, everOk), known = 0;
       T.gids.forEach(function (hz) { var r = srs.get(hz); if (r && r.b >= 3) known++; });
       var mastered = known * GRAMMAR_MASTER_DEN >= T.gids.length * GRAMMAR_MASTER_NUM;
-      grammarTopics[T.lesson + ':' + T.topic] = { passed: a.passed, strength: a.strength, share: known / T.gids.length, mastered: mastered };
+      var gk = T.lesson + ':' + T.topic, gr = gSrs.get(gk);
+      grammarTopics[gk] = { passed: a.passed, strength: a.strength, share: known / T.gids.length, mastered: mastered,
+        due: gr ? gr.d : null, r: gr ? retrievability(today - gr.lr, gr.s) : null, s: gr ? gr.s : null };
       grammarTotal++;
       if (mastered) grammarMastered++;
     });
@@ -364,13 +439,12 @@
     // ступени, due, srs наружу
     var stages = { new: 0, learning: 0, familiar: 0, strong: 0, mature: 0 };
     idx.ids.forEach(function (hz) { if (!srs.has(hz)) stages.new++; });
-    var srsOut = {}, due = [];
+    var srsOut = {};
     srs.forEach(function (r, hz) {
       stages[stageOf(r)]++;
       srsOut[hz] = { b: r.b, d: r.d, n: r.n, l: r.l };
-      if (r.d <= today) due.push([r.d, hz]);
     });
-    due.sort(function (a, b) { return a[0] - b[0] || (a[1] < b[1] ? -1 : a[1] > b[1] ? 1 : 0); });
+    var wq = rankQueue(srs, today), gq = rankQueue(gSrs, today);
 
     // HSK
     var hskOut = {};
@@ -426,7 +500,10 @@
       stages: stages,
       hsk: hskOut,
       seals: seals,
-      due: due.map(function (x) { return x[1]; }),
+      due: wq.due,
+      queue: wq.due.concat(wq.rest),
+      grammarQueue: gq.due.concat(gq.rest),
+      grammarDue: gq.due.length,
       week: week,
       calendar: calendar
     };
@@ -503,6 +580,7 @@
     IV: IV, SEALS: SEALS, TEST_TYPES: TEST_TYPES,
     replay: replay, bossQuestions: bossQuestions, dayOf: dayOf, newEvent: newEvent,
     fromLegacy: fromLegacy, toLegacySrs: toLegacySrs,
-    stageOf: stageOf, strengthOf: strengthOf, levelFromXp: levelFromXp
+    stageOf: stageOf, strengthOf: strengthOf, levelFromXp: levelFromXp,
+    retrievability: retrievability, ivlOf: ivlOf, FSRS_W: FSRS_W
   };
 });

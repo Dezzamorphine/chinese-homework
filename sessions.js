@@ -19,6 +19,12 @@
     '.zs-hz{font-family:"Noto Serif SC","Songti SC",serif;font-weight:500}',
     '.zs-serif{font-family:Lora,Georgia,serif}',
     '.zs-head{display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 0}',
+    '.zs-chain{display:flex;align-items:center;gap:10px;padding:10px 0 0;font-size:13px;color:var(--zs-sub)}',
+    '.zs-chain-t{flex:none;white-space:nowrap}',
+    '.zs-chain-b{flex:1;display:flex;gap:4px;min-width:0}',
+    '.zs-chain-b i{flex:1;height:3px;border-radius:2px;background:var(--zs-line)}',
+    '.zs-chain-b i.zs-on{background:var(--zs-ink)}.zs-chain-b i.zs-now{background:var(--zs-red)}',
+    '.zs-talk{border:0;background:none;padding:10px 0;min-height:44px;font-size:15px;color:var(--zs-ink);text-decoration:underline;text-underline-offset:3px}',
     '.zs-x{flex:none;width:44px;height:44px;border:0;background:none;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-left:-10px}',
     '.zs-x svg{width:22px;height:22px;stroke:var(--zs-ink);stroke-width:2;fill:none;stroke-linecap:round}',
     '.zs-segs{flex:1;display:flex;gap:3px;min-width:0}',
@@ -27,15 +33,17 @@
     '.zs-xp{flex:none;min-width:44px;text-align:right;font-family:Lora,Georgia,serif;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--zs-ink)}',
     '.zs-main{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:12px 0;gap:10px}',
     '.zs-cap{font-size:13px;color:var(--zs-sub)}',
-    '.zs-big{--n:2;font-weight:700;font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),96px);line-height:1.15;margin:8px 0;white-space:nowrap;word-break:keep-all;max-width:100%}',
+    '.zs-big{--n:2;font-weight:700;font-size:clamp(40px,calc((min(100vw,480px) - 56px) / var(--n)),96px);line-height:1.15;margin:8px 0;white-space:nowrap;word-break:keep-all;max-width:100%}',
     '.zs-big>span{display:block;white-space:nowrap}',
-    '.zs-big.zs-boss{font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),84px)}',
+    '.zs-big.zs-boss{font-size:clamp(40px,calc((min(100vw,480px) - 56px) / var(--n)),84px)}',
     '.zs-py{font-family:Lora,Georgia,serif;font-size:22px;color:var(--zs-ink);overflow-wrap:anywhere}',
     '.zs-ru{font-size:20px;font-weight:500}',
     '.zs-ex{margin-top:14px;padding:14px 16px;border-top:1px solid var(--zs-line);border-bottom:1px solid var(--zs-line);width:100%;text-align:center;display:flex;flex-direction:column;gap:4px}',
     '.zs-expy{font-size:13px;color:var(--zs-sub);overflow-wrap:anywhere}',
     '.zs-pyres{min-height:2.8em;line-height:1.4}',
     '.zs-ex .zs-hz{font-size:22px}.zs-ex b{color:var(--zs-red);font-weight:600}',
+    '.zs-ex .zs-exkey{color:var(--zs-red);font-weight:600}',
+    '.zs-clz ruby rt,.zs-fx ruby rt{font-size:max(11px,.4em);color:var(--zs-sub)}.zs-fx.zs-right ruby rt{color:var(--zs-bg)}',
     '.zs-exru{font-size:14px;color:var(--zs-sub)}',
     '.zs-say{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--zs-ink);background:transparent;display:inline-flex;align-items:center;justify-content:center}',
     '.zs-say svg{width:22px;height:22px;stroke:var(--zs-ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}',
@@ -141,7 +149,7 @@
     '.zs-mt.zs-done .zs-cpy{color:var(--zs-soft)}',
     '.zs .zs-mt{position:relative}.zs-mx{position:absolute;top:4px;right:6px;line-height:0}',
     '.zs-mx .zs-ic{width:16px;height:16px;fill:none;stroke:var(--zs-red);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}',
-    '@media (max-width:380px){.zs-big.zs-boss{font-size:clamp(40px,calc((min(100vw,520px) - 40px) / var(--n)),76px)}}'
+    '@media (max-width:380px){.zs-big.zs-boss{font-size:clamp(40px,calc((min(100vw,480px) - 56px) / var(--n)),76px)}}'
   ].join('\n');
 
   function injectStyle(doc) {
@@ -431,6 +439,7 @@
     this.cur = this.replay(this.before.concat(this.events));
     this.updXp();
   };
+  SP.lim = function (def) { var n = this.opts.limit; return typeof n === 'number' && n > 0 ? Math.min(n, def) : def; };
   SP.xpGain = function () { return Math.max(0, (this.cur.xp || 0) - (this.S0.xp || 0)); };
   SP.updXp = function () { if (this.xpEl) this.xpEl.textContent = '+' + this.xpGain(); };
 
@@ -447,6 +456,7 @@
   SP.paint = function (nodes, focusEl) {
     this.box.innerHTML = '';
     var self = this;
+    if (this.opts.chain && this.opts.chain.strip) nodes = [this.opts.chain.strip()].concat(nodes);
     nodes.forEach(function (n) { if (n) self.box.appendChild(n); });
     var main = this.box.querySelector('.zs-main,.zs-res');
     if (main) main.setAttribute('tabindex', '-1');
@@ -509,7 +519,10 @@
   SP.finish = function (extra) {
     if (this.ended) return;
     this.ended = true;
-    if (extra && extra.empty) { this.renderEmpty(); return; }
+    if (extra && extra.empty) {
+      if (this.opts.chain) { this.destroy(); this.opts.chain.next(this, false); return; }
+      this.renderEmpty(); return;
+    }
     this.gdFlushAll();
     if (!this.sessionDone) {
       this.touch();
@@ -518,19 +531,28 @@
       this.emit('session', { mode: this.kind, seconds: this.seconds, lesson: this.opts.lesson || this.kindLesson || null });
     }
     if (canSpeak()) { try { root.speechSynthesis.cancel(); } catch (e) { /* нет */ } }
+    if (this.opts.chain) { this.destroy(); this.opts.chain.next(this, !!(extra && extra.aborted)); return; }
     this.renderResult(extra || {});
   };
 
   /* ---------------- карточки: тема и повторение ---------------- */
   SP.cardTitle = function () {
     if (KIND_NAME[this.kind]) return KIND_NAME[this.kind];
-    if (this.kind === 'review') return 'Повторение';
+    if (this.kind === 'review') {
+      /* в занятии у новичка блок слов — только новые слова урока: так и называем */
+      var srs = (this.S0 && this.S0.srs) || {}, pk = this.opts.pick || [];
+      return pk.length && pk.every(function (hz) { return !srs[hz]; }) ? 'Новые слова' : 'Повторение';
+    }
     var t = this.opts.topic;
     return t == null ? 'Урок ' + lessonNum(this.opts.lesson) : topicName(this.opts.lesson, t);
   };
   SP.startCards = function () {
     var o = this.opts, dict = this.dict, list;
-    if (this.kind === 'review') {
+    if (this.kind === 'review' && Array.isArray(o.pick)) {
+      var seenP = {};
+      list = o.pick.filter(function (hz) { if (!dict[hz] || seenP[hz]) return false; seenP[hz] = 1; return true; })
+        .map(function (hz) { return dict[hz]; });
+    } else if (this.kind === 'review') {
       var due = (o.state && Array.isArray(o.state.due) ? o.state.due : this.S0.due) || [];
       var srs = this.S0.srs || {}, seen = {};
       list = due.filter(function (hz) { if (!dict[hz] || seen[hz]) return false; seen[hz] = 1; return true; })
@@ -562,7 +584,18 @@
         return h('span', { cls: 'zs-seg' + (s === 'miss' ? ' zs-miss' : s === 'ok' ? ' zs-ok' : k === cur ? ' zs-cur' : '') });
       }));
   };
+  /* пиньинь над словами и перевод по нажатию (gloss.js); без данных — простой текст */
+  function ZG() { var g = root.ZhGloss; return g && g.ready ? g : null; }
+  function glossNodes(doc, text, o) {
+    var g = ZG();
+    return g && g.parts(String(text || '')) ? g.nodes(doc, String(text), o) : null;
+  }
   function exampleNode(ex, hz) {
+    var gn = glossNodes(root.document, ex, {});
+    if (gn) {
+      gn.forEach(function (n) { if (n.nodeType === 1 && n.getAttribute('data-g') === hz) n.classList.add('zs-exkey'); });
+      return h('div', { cls: 'zs-hz', lang: 'zh-CN' }, gn);
+    }
     var kids = [], parts = String(ex).split(hz);
     parts.forEach(function (p, i) {
       if (p) kids.push(p);
@@ -596,7 +629,9 @@
       }
       var rec = (this.cur.srs || {})[hz];
       var st0 = P && P.stageOf ? P.stageOf(rec) : 'new';
-      var st1 = P && P.stageOf ? P.stageOf({ b: rec ? Math.min(rec.b + 1, 7) : 1, d: 0 }) : 'learning';
+      /* срок ещё не наступил (уже повторяли сегодня или рано) — по FSRS ступень от «Помню» сегодня не растёт: стрелку не показываем */
+      var early = rec && typeof this.cur.today === 'number' && rec.d > this.cur.today;
+      var st1 = early ? st0 : P && P.stageOf ? P.stageOf({ b: rec ? Math.min(rec.b + 1, 7) : 1, d: 0 }) : 'learning';
       kids.push(h('div', { cls: 'zs-stage' }, [dotsNode(STAGE_IX[st1], 4),
         STAGE_RU[st0] + (st1 !== st0 ? ' → ' + STAGE_RU[st1] : '')]));
       var no = btn('zs-btn zs-miss', 'Не помню', function () { self.answerCard(false); });
@@ -751,7 +786,7 @@
   SP.startTones = function () {
     var tasks = toneTasks(this.opts.words);
     if (!tasks.length) return this.finish({ empty: true });
-    this.tasks = shuffle(tasks, Math.random).slice(0, TONE_MAX);
+    this.tasks = shuffle(tasks, Math.random).slice(0, this.lim(TONE_MAX));
     this.ti = 0;
     this.streak = 0;
     this.prepTone();
@@ -1017,7 +1052,7 @@
   };
   SP.startBuild = function () {
     var self = this;
-    var ws = this.pickWords(function (w) { var s = self.sentFor(hzOf(w)); return !!s && validToks(s.tok); }).slice(0, PICK_MAX);
+    var ws = this.pickWords(function (w) { var s = self.sentFor(hzOf(w)); return !!s && validToks(s.tok); }).slice(0, this.lim(PICK_MAX));
     if (ws.length < 3) return this.finish({ empty: true });
     this.tasks = ws.map(function (w) { return self.mkBuild(hzOf(w), self.sentFor(hzOf(w))); });
     this.beginTasks();
@@ -1073,7 +1108,7 @@
     var ws = this.pickWords(function (w) { return validAt(self.sentFor(hzOf(w))); });
     var tasks = [];
     ws.forEach(function (w) {
-      if (tasks.length >= PICK_MAX) return;
+      if (tasks.length >= self.lim(PICK_MAX)) return;
       var t = self.mkClozeWord(w, self.sentFor(hzOf(w)));
       if (t) tasks.push(t);
     });
@@ -1113,10 +1148,11 @@
     });
     var order = shuffle(['build', 'cloze', 'fix'], rnd), ptr = { build: 0, cloze: 0, fix: 0 }, tasks = [], moved = true;
     Object.keys(lists).forEach(function (k) { lists[k] = shuffle(lists[k], rnd); });
-    while (tasks.length < GDRILL_MAX && moved) {
+    var gmax = this.lim(GDRILL_MAX);
+    while (tasks.length < gmax && moved) {
       moved = false;
       order.forEach(function (f) {
-        if (tasks.length >= GDRILL_MAX || ptr[f] >= lists[f].length) return;
+        if (tasks.length >= gmax || ptr[f] >= lists[f].length) return;
         var d = lists[f][ptr[f]++], t = f === 'build' ? self.mkBuildDrill(d) : f === 'fix' ? self.mkFix(d) : self.mkClozeDrill(d);
         moved = true;
         if (t) tasks.push(t);
@@ -1142,9 +1178,10 @@
   SP.mkClozeDrill = function (d) {
     var texts = drillClozeOpts(d), key = d.key, i = d.cn.indexOf(key), ru = typeof d.ru === 'string' ? d.ru : '';
     if (!texts) return null;
-    /* пиньинь под вариантами не показывается: у дистракторов (частиц) записи в словаре нет, и он выдавал бы верный ответ */
+    /* пиньинь вариантов — из gloss.json (у частиц-дистракторов нет записи в словаре уроков); нет данных — без пиньиня у всех */
+    var g = ZG(), allPy = !!g && texts.every(function (x) { return !!g.py(x); });
     var opts = shuffle(texts, rngOf(this.seedOf('copt|' + d.w + '|' + key))).map(function (x) {
-      return { text: x, py: '', right: x === key };
+      return { text: x, py: allPy ? g.py(x) : '', right: x === key };
     });
     return { fmt: 'cloze', word: d.w, pre: d.cn.slice(0, i), post: d.cn.slice(i + key.length), key: key, cn: d.cn,
       py: Array.isArray(d.tp) ? d.tp.join(' ') : '', ru: ru, tip: typeof d.tip === 'string' ? d.tip : '', opts: opts, fw: { hz: d.w, ru: ru } };
@@ -1192,7 +1229,7 @@
       var nx = btn('zs-btn zs-pri', t.ok ? 'Дальше' : 'Понятно', function () { self.nextTask(); });
       panel = this.panelNode(t.ok, t.ok
         ? [h('div', { cls: 'zs-expy' }, [t.py]), tipNode]
-        : [h('div', { cls: 'zs-pcn zs-hz', lang: 'zh-CN' }, [t.cn]), h('div', { cls: 'zs-expy' }, [t.py]), tipNode], t.cn);
+        : [h('div', { cls: 'zs-pcn zs-hz', lang: 'zh-CN' }, glossNodes(root.document, t.cn, {}) || [t.cn]), h('div', { cls: 'zs-expy' }, [t.py]), tipNode], t.cn);
       foot = this.footWith(nx, panel, t.ok);
       focus = nx;
     }
@@ -1226,7 +1263,7 @@
     var self = this, t = this.tasks[this.ti], answered = this.choice != null, okChoice = answered && t.opts[this.choice].right;
     var gap = h('span', { cls: 'zs-gap', 'aria-label': answered ? null : 'Пропуск' }, [answered ? t.key : '']);
     var mid = h('div', { cls: 'zs-mid' }, [
-      h('div', { cls: 'zs-clz zs-hz', lang: 'zh-CN' }, [t.pre, gap, t.post]),
+      h('div', { cls: 'zs-clz zs-hz', lang: 'zh-CN' }, this.clozeLine(t, gap)),
       /* пиньинь предложения выдаёт пропущенное слово: до ответа блок пуст, но высота зарезервирована (zs-pyres) */
       t.py ? h('div', { cls: 'zs-expy zs-pyres' }, [answered ? t.py : '']) : null,
       t.ru ? h('div', { cls: 'zs-ru zs-serif' }, [t.ru]) : null
@@ -1237,8 +1274,8 @@
       else if (answered && i === self.choice) cls += ' zs-wrong';
       else if (answered) cls += ' zs-dim';
       var b = btn(cls, null, function () { self.clozePick(i); }, { disabled: answered });
-      /* пиньинь варианта до ответа скрыт (сравнением находится ответ); строка зарезервирована неразрывным пробелом */
-      chipKids(op.text, op.py ? (answered ? op.py : ' ') : '').forEach(function (k) { if (k) b.appendChild(k); });
+      /* пиньинь варианта виден сразу: над пропуском пиньиня нет, сравнением ответ не находится */
+      chipKids(op.text, op.py || '').forEach(function (k) { if (k) b.appendChild(k); });
       return b;
     }));
     var foot, focus = null;
@@ -1250,6 +1287,14 @@
       foot = this.footWith(btn('zs-btn', 'Дальше', function () { self.nextTask(); }, { disabled: true }), null);
     }
     this.frame(this.capOf('cloze'), [h('div', { cls: 'zs-q zs-serif' }, ['Что встанет в пропуск?']), mid, grid], foot, focus);
+  };
+  /* предложение с пропуском: слова до и после пропуска — с пиньинем и переводом по нажатию */
+  SP.clozeLine = function (t, gap) {
+    var doc = this.root.ownerDocument || root.document, cn = String(t.cn || ''), a = t.pre.length, b = cn.length - t.post.length, g = ZG();
+    if (g && g.parts(cn) && cn.slice(0, a) === t.pre && cn.slice(b) === t.post) {
+      return g.nodes(doc, cn, { ruby: true, from: 0, to: a }).concat([gap], g.nodes(doc, cn, { ruby: true, from: b, to: cn.length }));
+    }
+    return [t.pre, gap, t.post];
   };
   SP.clozePick = function (i) {
     if (this.choice != null || this.ended) return;
@@ -1269,7 +1314,8 @@
       else if (answered && i === self.choice) cls += ' zs-wrong';
       else if (answered) cls += ' zs-dim';
       var b = btn(cls, null, function () { self.fixPick(i); }, { disabled: answered });
-      b.appendChild(h('span', { cls: 'zs-hz', lang: 'zh-CN', text: v.cn }));
+      var gn = glossNodes(b.ownerDocument, v.cn, { ruby: true });
+      b.appendChild(gn ? h('span', { cls: 'zs-hz', lang: 'zh-CN' }, gn) : h('span', { cls: 'zs-hz', lang: 'zh-CN', text: v.cn }));
       return b;
     }));
     var foot, focus = null;
@@ -1308,7 +1354,7 @@
       return !!cleanRu(w.ru) && Array.from(hzOf(w).replace(/[\s,.;:!?'"()（）。，！？、；：“”‘’—…·~～《》\-]/g, '')).length <= MATCH_HZ_MAX;
     }).forEach(function (w) {
       var ru = cleanRu(w.ru).toLowerCase();
-      if (ws.length >= PICK_MAX || seenRu[ru]) return;
+      if (ws.length >= self.lim(PICK_MAX) || seenRu[ru]) return;
       seenRu[ru] = 1;
       ws.push(w);
     });
@@ -1501,13 +1547,200 @@
       progBar(a, b, 'Пройдено ' + a + '% → ' + b + '%')]);
   };
 
+  /* ---------------- занятие: смешанная лента блоков ----------------
+     Блоки по очереди FSRS (state.queue: просроченные — самое забытое первым, затем давно не повторённые):
+     слова (карточки) → грамматика (тема из state.grammarQueue или новая) → фразы (сборка/пропуск по дням) →
+     пары → тоны. Слова каждого блока берутся из СВЕЖЕГО состояния (после прошлых блоков), поэтому повторённое
+     в этом занятии в следующие блоки не попадает. Пустой блок пропускается. Итог — один экран в конце. */
+  var DAILY_N = { review: 6, gdrill: 6, phrase: 4, match: 5, tones: 5 };   // PRD; пары — 5: одна полная доска (MATCH_N), шестая пара ушла бы в отброшенный раунд
+  var DAILY_NAME = { review: 'Слова', gdrill: 'Грамматика', build: 'Фразы', cloze: 'Фразы', match: 'Пары', tones: 'Тоны' };
+  var DAILY_POOL = 40, DAILY_NEW = 2;
+  /* план занятия на день: виды блоков по порядку (чистая функция, для тестов) */
+  function planDaily(day) {
+    var phrase = ((day || 0) % 2) === 0 ? 'build' : 'cloze';
+    return ['review', 'gdrill', phrase, 'match', 'tones'];
+  }
+  /* слова для блока: очередь FSRS, затем непройденные слова текущего урока (новые), затем остальные */
+  function dailyPool(st, dict, fresh, n) {
+    var out = [], seen = {};
+    function add(hz) { if (out.length < n && hz && dict[hz] && !seen[hz]) { seen[hz] = 1; out.push(hz); } }
+    (st.queue || st.due || []).forEach(add);
+    (fresh || []).forEach(function (hz) { if (!(st.srs || {})[hz]) add(hz); });
+    return out;
+  }
+  function Daily(holder, rootEl, opts) {
+    var A = root.ZhApp || null;
+    this.holder = holder;
+    this.root = rootEl;
+    this.opts = opts;
+    this.before = Array.isArray(opts._before) ? opts._before : (A && Array.isArray(A.events) ? A.events.slice() : []);
+    var own = (opts.words || []).map(function (w) { return { id: hzOf(w), lesson: w.lesson, topic: w.topic }; });
+    this.allWords = A && Array.isArray(A.words) && A.words.length ? A.words : own;
+    this.hsk = A ? A.hsk : null;
+    var dict = this.dict = {};
+    (opts.words || []).forEach(function (w) { if (hzOf(w)) dict[hzOf(w)] = w; });
+    this.events = [];
+    this.S0 = SP.replay.call(this, this.before);
+    this.round = opts._round || 1;
+    this.plan = planDaily((this.S0.today || 0) + this.round - 1);
+    this.bi = -1;
+    this.shown = 0;
+    this.skipped = 0;
+    this.done = [];
+    this.stats = { cards: 0, ok: 0, miss: 0, seconds: 0 };
+    this.forgot = [];
+    this.closed = false;
+  }
+  var DP = Daily.prototype;
+  DP.state = function () { return SP.replay.call(this, this.before.concat(this.events)); };
+  DP.start = function () { this.next(null, false); };
+  DP.strip = function () {
+    /* пропущенные блоки (нет данных) не считаются: номер — среди показанных, всего — без пропущенных */
+    var n = this.plan.length - this.skipped, at = this.shown, k = this.plan[this.bi], bars = [];
+    for (var i = 1; i <= n; i++) bars.push(h('i', { cls: i < at ? 'zs-on' : i === at ? 'zs-now' : null }));
+    return h('div', { cls: 'zs-chain', role: 'img', 'aria-label': 'Занятие: блок ' + at + ' из ' + n },
+      [h('span', { cls: 'zs-chain-t', 'aria-hidden': 'true' }, ['Занятие · ' + (DAILY_NAME[k] || '') + ' · ' + at + '/' + n]),
+        h('span', { cls: 'zs-chain-b', 'aria-hidden': 'true' }, bars)]);
+  };
+  /* собрать итоги блока и перейти к следующему; aborted — × посреди блока: сразу итог */
+  DP.next = function (sess, aborted) {
+    if (this.closed) return;
+    var self = this;
+    if (sess) {
+      this.events = this.events.concat(sess.events);
+      this.stats.cards += sess.stats.cards; this.stats.ok += sess.stats.ok; this.stats.miss += sess.stats.miss;
+      if (sess.kind === 'tones') { this.stats.cards += sess.stats.syl; this.stats.ok += sess.stats.sylOk; this.stats.miss += sess.stats.syl - sess.stats.sylOk; }
+      if (sess.kind === 'review') { /* карточки считают «помню/не вспомнил» в тех же полях */ }
+      this.stats.seconds += sess.seconds || 0;
+      sess.forgot.forEach(function (w) { if (!self.forgot.some(function (x) { return hzOf(x) === hzOf(w); })) self.forgot.push(w); });
+      if (sess.answers > 0) this.done.push(sess.kind);
+    }
+    if (aborted) return this.summary();
+    for (;;) {
+      this.bi++;
+      if (this.bi >= this.plan.length) return this.summary();
+      var o = this.blockOpts(this.plan[this.bi]);
+      if (!o) { this.skipped++; continue; }
+      this.shown++;
+      var s = new Session(this.holder, this.root, o);
+      this.holder.cur = s;
+      s.start();
+      return;
+    }
+  };
+  DP.blockOpts = function (kind) {
+    var self = this, o = this.opts, st = this.state(), dict = this.dict, fresh = o.fresh || [];
+    var base = {
+      kind: kind, lesson: null, topic: null, state: st, record: o.record, _before: this.before.concat(this.events),
+      sentences: o.sentences, grammar: o.grammar, limit: DAILY_N[kind] || DAILY_N.phrase,
+      chain: { next: function (sess, ab) { self.next(sess, ab); }, strip: function () { return self.strip(); } },
+      onDone: function () { self.summary(); }
+    };
+    if (kind === 'review') {
+      var due = (st.due || []).filter(function (hz) { return dict[hz]; }).length;
+      var pick = dailyPool(st, dict, [], DAILY_N.review);
+      if (due < DAILY_N.review) {                      // мало просроченного — 1–2 новых слова текущего урока
+        var add = 0;
+        fresh.forEach(function (hz) { if (add < DAILY_NEW && dict[hz] && !(st.srs || {})[hz] && pick.indexOf(hz) < 0) { pick.push(hz); add++; } });
+      }
+      if (!pick.length) return null;
+      base.pick = pick;
+      base.words = pick.map(function (hz) { return dict[hz]; });
+      return base;
+    }
+    if (kind === 'gdrill') {
+      var key = this.grammarKey(st);
+      if (!key) return null;
+      var gt = (o.gtopics || []).filter(function (t) { return t.key === key; })[0];
+      base.topicKey = key;
+      base.topicTitle = { cn: gt ? gt.cn : '', ru: gt ? gt.ru : '' };
+      base.words = (o.words || []).filter(function (w) { return w.lesson + ':' + w.topic === key; });
+      if (!base.words.length) base.words = o.words || [];
+      return base;
+    }
+    var pool = dailyPool(st, dict, fresh, DAILY_POOL);
+    if (pool.length < 3) pool = Object.keys(dict).slice(0, DAILY_POOL);
+    base.words = pool.map(function (hz) { return dict[hz]; });
+    return base;
+  };
+  /* тема грамматики: просроченная по FSRS; если таких нет — ещё не тренированная (свежий урок первым);
+     если и таких нет — та, что дольше всего не повторялась */
+  DP.grammarKey = function (st) {
+    var G = this.opts.grammar || {}, q = (st.grammarQueue || []).filter(function (k) { return G[k]; });
+    var gtop = (st.grammar && st.grammar.topics) || {};
+    if ((st.grammarDue || 0) > 0 && q.length) return q[0];
+    var fresh = (this.opts.gtopics || []).filter(function (t) { return G[t.key] && !(gtop[t.key] && gtop[t.key].due != null); });
+    if (fresh.length) return fresh[0].key;
+    return q.length ? q[0] : null;
+  };
+  DP.summary = function () {
+    if (this.closed) return;
+    var self = this, S1 = this.state(), st = this.stats;
+    if (this.holder.cur && !this.holder.cur.closed) this.holder.cur.destroy();
+    this.holder.cur = null;
+    if (!this.events.length) return this.finish();   // вышли, ничего не сделав, — сразу на главную
+    var box = this.box = h('div', { cls: 'zs', 'data-kind': 'daily' });
+    this.root.appendChild(box);
+    var min = Math.max(1, Math.round(st.seconds / 60));
+    var kids = [h('div', { cls: 'zs-cap' }, ['Занятие · ' + min + ' мин']),
+      h('div', { cls: 'zs-resxp' }, ['+' + Math.max(0, (S1.xp || 0) - (this.S0.xp || 0)) + ' XP'])];
+    var cnt = [[st.cards, 'заданий'], [st.ok, 'верно'], [st.miss, 'ошибок', 1]];
+    kids.push(h('div', { cls: 'zs-cnt' }, cnt.map(function (c) {
+      return h('div', null, [h('b', { cls: c[2] && c[0] > 0 ? 'zs-bad' : null }, [String(c[0])]), h('span', null, [c[1]])]);
+    })));
+    var dict = this.dict, left = (S1.due || []).filter(function (hz) { return dict[hz]; }).length;   // только то, что есть в словаре уроков
+    kids.push(h('div', { cls: 'zs-cap' }, [left ? 'Ещё ждут повторения: ' + left : 'Всё, что пора повторить, повторено']));
+    if (this.forgot.length) {
+      var FMAX = 6, chips = this.forgot.slice(0, FMAX).map(function (w) {
+        return h('li', null, [h('span', { cls: 'zs-hz', lang: 'zh-CN' }, [hzOf(w)]), h('span', null, [[pyOf(w), w.ru].filter(Boolean).join(' · ')])]);
+      });
+      if (this.forgot.length > FMAX) chips.push(h('li', { cls: 'zs-more' }, ['ещё ' + (this.forgot.length - FMAX)]));
+      kids.push(h('div', { cls: 'zs-sec' }, [h('h3', null, ['Вернутся завтра']), h('ul', { cls: 'zs-forgot' }, chips)]));
+    }
+    if (typeof this.opts.onTalk === 'function') {
+      kids.push(btn('zs-talk', 'Поговорить с собеседником', function () { self.destroy(); self.opts.onTalk(); }));
+    }
+    var again = btn('zs-btn', 'Ещё круг', function () { self.again(); });
+    var fin = btn('zs-btn zs-pri', 'Готово', function () { self.finish(); });
+    box.appendChild(h('div', { cls: 'zs-res', role: 'region', 'aria-label': 'Итог занятия', tabindex: '-1' }, kids));
+    box.appendChild(h('div', { cls: 'zs-foot' }, [again, fin]));
+    try { fin.focus({ preventScroll: true }); } catch (e) { /* нет фокуса */ }
+  };
+  DP.again = function () {
+    var o2 = Object.assign({}, this.opts, { _before: this.before.concat(this.events), _round: this.round + 1 });
+    this.destroy();
+    var d = new Daily(this.holder, this.root, o2);
+    this.holder.daily = d;
+    d.start();
+  };
+  DP.finish = function () {
+    this.destroy();
+    if (typeof this.opts.onDone === 'function') this.opts.onDone();
+  };
+  DP.destroy = function () {
+    if (this.closed) return;
+    this.closed = true;
+    if (this.holder.cur && !this.holder.cur.closed) this.holder.cur.destroy();
+    if (this.box && this.box.parentNode) this.box.parentNode.removeChild(this.box);
+  };
+
   /* ---------------- экспорт ---------------- */
-  var KINDS = { topic: 1, review: 1, boss: 1, tones: 1, build: 1, cloze: 1, match: 1, gdrill: 1 };
+  var KINDS = { topic: 1, review: 1, boss: 1, tones: 1, build: 1, cloze: 1, match: 1, gdrill: 1, daily: 1 };
   function mount(rootEl, opts) {
     opts = Object.assign({}, opts || {});
     if (!KINDS[opts.kind]) opts.kind = 'topic';
     injectStyle(rootEl.ownerDocument || document);
     var holder = { cur: null };
+    if (opts.kind === 'daily') {
+      var dl = new Daily(holder, rootEl, opts);
+      holder.daily = dl;
+      try { dl.start(); } catch (e) { dl.destroy(); throw e; }
+      return {
+        destroy: function () { dl.destroy(); },
+        get session() { return holder.cur; },
+        get daily() { return holder.daily; }
+      };
+    }
     var s = new Session(holder, rootEl, opts);
     holder.cur = s;
     try { s.start(); } catch (e) { s.destroy(); throw e; }
@@ -1518,6 +1751,7 @@
   }
   root.ZhSessions = {
     mount: mount,
+    planDaily: planDaily,
     _tones: { parseSyllable: parseSyllable, splitPinyin: splitPinyin, toneTasks: toneTasks }
   };
 })(typeof window !== 'undefined' ? window : this);
