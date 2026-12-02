@@ -107,7 +107,7 @@
   /* ---- подсказка по нажатию ---- */
   var CSS = '.zg{cursor:pointer;border-radius:4px;-webkit-tap-highlight-color:transparent}' +
     '.zg.zg-on{background:rgba(196,48,36,.14)}' +
-    'ruby{ruby-position:over}.zg rt,rt.zg-rt{font-family:var(--sans,system-ui,sans-serif);font-size:max(11px,.42em);font-weight:400;color:var(--ink2,#6b6458);letter-spacing:0}' +
+    'ruby{ruby-position:over}.zg rt,rt.zg-rt{font-family:var(--sans,system-ui,sans-serif);font-size:max(12px,.42em);font-weight:400;color:var(--ink2,#6b6458);letter-spacing:0}' +
     '.pb .zg rt,.zs-oc .zg rt{color:inherit;opacity:.72}' +
     '.zg-pop{position:fixed;left:12px;right:12px;top:0;z-index:60;max-width:460px;margin:0 auto;' +
     'background:#1c1a17;color:#f3eee4;border-radius:14px;padding:14px 16px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}' +
@@ -132,8 +132,10 @@
     pop.appendChild(b); pop.appendChild(i); pop.appendChild(s);
     doc.body.appendChild(pop);
     /* рядом со словом: под ним, если помещается, иначе над ним — ответы и кнопки внизу не закрываются */
-    var r = el.getBoundingClientRect(), vh = (doc.defaultView && doc.defaultView.innerHeight) || 800, ph = pop.offsetHeight || 90;
-    var top = r.bottom + 8 + ph <= vh - 8 ? r.bottom + 8 : Math.max(8, r.top - 8 - ph);
+    /* в примере правила — под всем примером (иероглифы, пиньинь, перевод), чтобы не закрывать его пиньинь и перевод */
+    var blk = (el.closest && el.closest('.ex')) || el;
+    var r = el.getBoundingClientRect(), b = blk.getBoundingClientRect(), vh = (doc.defaultView && doc.defaultView.innerHeight) || 800, ph = pop.offsetHeight || 90;
+    var top = b.bottom + 8 + ph <= vh - 8 ? b.bottom + 8 : r.bottom + 8 + ph <= vh - 8 && blk === el ? r.bottom + 8 : Math.max(8, Math.min(b.top, r.top) - 8 - ph);
     pop.style.top = Math.round(top) + 'px';
     on = el;
     el.classList.add('zg-on');

@@ -250,12 +250,14 @@
   }
 
   /* ---------- запись событий ---------- */
+  var lastTs = 0;
   function record(kind, fields) {
     try {
       ensureInit();
       var Pr = P();
       if (!Pr || typeof Pr.newEvent !== 'function') return null;
-      var e = Pr.newEvent(kind, fields || {}, Date.now(), tzNow(), device());
+      var t = Date.now(); if (t <= lastTs) t = lastTs + 1; lastTs = t;   // строго растёт: при равном ts порядок по id случаен (план дня)
+      var e = Pr.newEvent(kind, fields || {}, t, tzNow(), device());
       mem.ev.set(e.id, e); mem.queue.add(e.id); own.add(e.id);
       io(function (b) { return b.add([e], true); }).catch(noop);
       schedule();

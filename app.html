@@ -67,16 +67,19 @@
   .enso-hz .enso{position:absolute;inset:0}
   .enso-hz span{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--cn);font-weight:700;font-size:40px}
   .big{font-family:var(--serif);font-size:26px;font-weight:600;line-height:1.15}
-  .cont{display:flex;align-items:center;gap:12px;width:100%;min-height:44px}
   .kicker{font-size:13px;letter-spacing:.08em;color:var(--red);font-weight:600;text-transform:uppercase}
-  .cont .ttl{font-family:var(--serif);font-size:20px;font-weight:600;display:block;line-height:1.2;margin:2px 0}
   .bar{display:flex;gap:2px;margin:6px 0 4px}
   .bar i{flex:1;height:6px;display:block}
   .go{width:48px;height:48px;border-radius:50%;background:var(--ink);color:var(--paper);display:flex;align-items:center;justify-content:center;flex:none}
   .stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
   .stat{display:flex;flex-direction:column;gap:2px;min-height:44px}
   .stat b{font-family:var(--serif);font-size:30px;font-weight:600;line-height:1.1}
-  .quests{display:flex;flex-direction:column;gap:2px}
+  .plan{display:flex;flex-direction:column;gap:2px}
+  .plan-h{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:4px}
+  .plan-h h2{font-family:var(--serif);font-size:18px;font-weight:600;margin:0}
+  .q .qs{display:block;font-size:13px;color:var(--mute);text-decoration:none}
+  .q .qt{text-align:left}
+  .q .dot.talk{border:0;background:var(--ink);color:var(--paper,#fff);font-family:var(--cn,serif);font-size:13px}
   .q{display:flex;align-items:center;gap:12px;min-height:44px;width:100%;font-size:15px}
   .q .dot{width:22px;height:22px;border:1.5px solid var(--ink);border-radius:50%;flex:none;display:flex;align-items:center;justify-content:center}
   .q.done{color:var(--mute)}
@@ -323,7 +326,6 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
     for (let i = sorted.length - 1; i >= 0; i--) {
       if (open(sorted[i].lesson)) { lessonId = sorted[i].lesson; if (typeof sorted[i].topic === 'number') topic = sorted[i].topic; break; }
     }
-    if (!lessonId) { const q = (state.quests || []).find(q => q.id === 'new' && q.lesson && BY_ID[q.lesson]); if (q) lessonId = q.lesson; }
     if (!lessonId) { const L = LESSONS.find(L => open(L.id)); lessonId = L ? L.id : LESSONS[LESSONS.length - 1].id; }
     const ts = (state.lessons[lessonId] || { topics: [] }).topics;
     if (topic == null || !ts[topic] || ts[topic].passed >= 1) {
@@ -379,10 +381,12 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       const extra = {};
       if (all && kind !== 'review' && kind !== 'tones' || kind === 'gdrill') { extra.sentences = SENT; extra.grammar = GRAMMAR; }
       if (kind === 'daily') {
+        extra.all = !!o.all;
         extra.gtopics = dailyGrammarTopics().map(t => ({ key: t.key, cn: t.cn, ru: t.ru }));
         extra.fresh = freshWords();
         extra.onTalk = () => { lockOutside(box, false); box.hidden = true; root.innerHTML = ''; document.body.style.overflow = ''; App.navigate('./talk.html'); };
       }
+      if (kind === 'review' && Array.isArray(o.pick)) extra.pick = o.pick;
       if (kind === 'gdrill') {
         const gt = grTopics().find(t => t.key === o.key);
         extra.topicKey = o.key; extra.topicTitle = { cn: gt ? gt.cn : '', ru: gt ? gt.ru : '' };
@@ -429,28 +433,34 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
     return c ? lessonWords(c.lesson.id).map(w => w.id || w.hz).filter(hz => !srs[hz]) : [];
   }
   /* подпись под «Начать занятие»: что ждёт и какая тема грамматики */
-  function dailyHint() {
+  /* подписи пунктов плана: что будет в блоке (как в занятии: тема грамматики — как DP.grammarKey) */
+  function planInfo() {
     const s = state, due = (s.due || []).filter(hz => DICT[hz]).length;
     const G = GRAMMAR || {}, gq = (s.grammarQueue || []).filter(k => G[k]);
     let gk = (s.grammarDue || 0) > 0 && gq.length ? gq[0] : null;
     if (!gk) { const gt = (s.grammar && s.grammar.topics) || {}; const f = dailyGrammarTopics().find(t => !(gt[t.key] && gt[t.key].due != null)); gk = f ? f.key : gq[0] || null; }
     const t = gk ? grTopics().find(x => x.key === gk) : null;
-    const parts = ['≈10 мин', due ? due + ' ' + plural(due, 'слово', 'слова', 'слов') + ' к повторению' : Object.keys(s.srs || {}).some(hz => DICT[hz]) ? 'повторение того, что давно не видел' : 'новые слова урока'];
-    return { line: parts.join(' · '), grammar: t ? t.ru : '' };
+    const phrase = ((s.today || 0) % 2) === 0 ? 'build' : 'cloze';
+    return {
+      gk: t ? gk : null, phrase: phrase,
+      sub: {
+        review: due ? due + ' ' + plural(due, 'слово', 'слова', 'слов') + ' к повторению' : Object.keys(s.srs || {}).some(hz => DICT[hz]) ? 'то, что давно не повторял' : 'новые слова урока',
+        gdrill: t ? t.ru : '',
+        phrase: phrase === 'build' ? 'собрать фразу из слов' : 'вставить пропущенное слово',
+        match: 'иероглиф и перевод',
+        tones: 'услышать тон слога'
+      }
+    };
   }
   function renderToday() {
-    const s = state, c = current();
+    const s = state;
     const wd = WEEKDAYS[new Date(s.today * 86400000).getUTCDay()];
     const mins = Math.floor(s.todayMinutes || 0), goal = s.goalMinutes || 10;
     const w = dayWord();
     let h = '<header class="hd"><div class="grow"><div class="t1">' + wd + '</div><div class="sub" data-k="streak">серия ' + s.streak + ' ' + plural(s.streak, 'день', 'дня', 'дней') +
       (s.freezes ? ' · ' + s.freezes + ' ' + plural(s.freezes, 'заморозка', 'заморозки', 'заморозок') : '') + '</div></div>' +
       '<button type="button" class="prof" data-go="me" aria-label="Профиль, уровень ' + s.level + '"><span class="lvl" data-k="level">' + cnNum(s.level) + '<br>级</span><span class="prof-t">Профиль</span></button></header>';
-    const dh = dailyHint();
-    h += '<button type="button" class="start" data-act="daily" data-k="start"><span class="start-t">Начать занятие</span>' +
-      '<span class="start-s" data-k="start-hint">' + esc(dh.line) + '</span>' +
-      (dh.grammar ? '<span class="start-s">грамматика: ' + esc(dh.grammar) + '</span>' : '') +
-      '<span class="start-go">' + ARROW + '</span></button>';
+    h += planBlock();
     h += '<h2 class="prog-h">Прогресс</h2>';
     h += '<section class="goal rule"><div class="enso-hz">' + ensoSvg(mins / goal, 'Цель дня: ' + mins + ' из ' + goal + ' минут') +
       (w ? '<span aria-hidden="true">' + esc(w.hz) + '</span>' : '') + '</div>' +
@@ -458,42 +468,35 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       '<div class="big" data-k="goal">' + mins + ' из ' + goal + ' мин</div>' +
       (w ? '<button type="button" class="sub" data-act="say" data-hz="' + esc(w.hz) + '" style="min-height:44px" aria-label="Иероглиф дня ' + esc(w.hz) + ', произнести">иероглиф дня <span class="cn" style="color:var(--ink)">' + esc(w.hz) + '</span> ' + esc(w.py || '') + ' — ' + esc(w.ru || '') + '</button>' : '') +
       '</div></section>';
-    if (c) {
-      const T = c.lesson.topics[c.topic] || { title_ru: shortTitle(c.lesson.title_ru) };
-      const tops = c.st.topics;
-      const done = tops.filter(t => t.passed >= 1).length, prog = tops.filter(t => t.passed > 0 && t.passed < 1).length;
-      h += '<button type="button" class="cont rule" data-act="topic" data-lesson="' + esc(c.lesson.id) + '" data-topic="' + c.topic + '" data-k="continue">' +
-        '<span class="grow" style="display:flex;flex-direction:column"><span class="kicker">Продолжить · урок ' + c.lesson.number + '</span>' +
-        '<span class="ttl">' + esc(T.title_ru) + '</span>' +
-        '<span class="bar" role="img" aria-label="Темы урока: ' + done + ' освоены, ' + prog + ' в процессе, ' + (tops.length - done - prog) + ' не начаты">' +
-        tops.map(t => '<i style="background:' + (t.passed > 0 ? ink(Math.max(t.strength, 0.2)) : INK[0]) + '"></i>').join('') + '</span>' +
-        '<span class="sub" data-k="cont-stat">пройдено ' + pct(c.st.passed) + ' · прочность ' + pct(c.st.strength) + '</span></span>' +
-        '<span class="go">' + ARROW + '</span></button>';
-    }
     const due = (s.due || []).filter(hz => DICT[hz]).length, wk = s.week || { xp: 0, prevXp: 0 };
     const wkVal = wk.prevXp > 0 ? ((wk.xp >= wk.prevXp ? '+' : '−') + Math.abs(Math.round((wk.xp - wk.prevXp) / wk.prevXp * 100)) + '%') : fmt(wk.xp) + ' XP';
     h += '<div class="stats rule">' +
       '<button type="button" class="stat" data-act="review"><b data-k="due">' + due + '</b><span class="sub">' + plural(due, 'слово ждёт', 'слова ждут', 'слов ждут') + ' повторения</span></button>' +
       '<button type="button" class="stat" data-go="me"><b style="color:var(--blue)" data-k="week">' + wkVal + '</b><span class="sub">' + (wk.prevXp > 0 ? 'к прошлой неделе' : 'за неделю') + '</span></button></div>';
-    h += '<section class="quests"><h2>Задания дня</h2>' + (s.quests || []).map(questRow).join('') + '</section>';
     $('#today').innerHTML = h;
   }
-  function questRow(q) {
-    let title = q.title, act = '';
-    if (q.id === 'review') act = 'data-act="review"';
-    else if (q.id === 'new' && q.lesson && BY_ID[q.lesson]) act = 'data-act="lesson" data-lesson="' + esc(q.lesson) + '"';
-    else if (q.id === 'topic' && BY_ID[q.lesson]) {
-      const T = BY_ID[q.lesson].topics[q.topic];
-      if (T) title = q.title + ' · ' + T.title_ru;
-      act = 'data-act="topic" data-lesson="' + esc(q.lesson) + '" data-topic="' + q.topic + '"';
-    } else if (q.id === 'tones' && q.variant === 'talk') act = 'data-href="./talk.html"';
-    else if (q.id === 'tones' && window.ZhSessions) act = 'data-act="tones"';
-    const inner = '<span class="dot">' + (q.done ? CHECK : '') + '</span><span class="qt grow">' + esc(title) + '</span>' +
-      (!q.done && q.target ? '<span class="sub" data-k="q-' + esc(q.id) + '">' + q.progress + '/' + q.target + '</span>' : '');
-    const cls = 'q' + (q.done ? ' done' : '');
-    const lab = esc(title) + (q.done ? ', выполнено' : q.target ? ', ' + q.progress + ' из ' + q.target : '');
-    return act ? '<button type="button" class="' + cls + '" ' + act + ' aria-label="' + lab + '">' + inner + '</button>'
-      : '<div class="' + cls + '" aria-label="' + lab + '" role="group">' + inner + '</div>';
+  function planBlock() {
+    const P = state.plan || { items: [], done: 0, total: 0, next: null }, inf = planInfo();
+    const next = P.items.find(x => !x.done), allDone = P.total > 0 && !next;
+    const title = allDone ? 'Ещё круг' : P.done ? 'Продолжить: ' + next.title : 'Начать занятие';
+    const hint = allDone ? 'план на сегодня выполнен · полное занятие ≈10 мин'
+      : P.done ? 'осталось ' + (P.total - P.done) + ' из ' + P.total + ' · ' + (inf.sub[next.id] || next.title)
+      : '≈10 мин · ' + inf.sub.review + (inf.sub.gdrill ? ' · грамматика: ' + inf.sub.gdrill : '');
+    let h = '<button type="button" class="start" data-act="daily"' + (allDone ? ' data-all="1"' : '') + ' data-k="start"><span class="start-t">' + esc(title) + '</span>' +
+      '<span class="start-s" data-k="start-hint">' + esc(hint) + '</span><span class="start-go">' + ARROW + '</span></button>';
+    h += '<section class="plan" data-k="plan"><div class="plan-h"><h2>План на сегодня</h2><span class="sub" data-k="plan-n">' + P.done + ' из ' + P.total + '</span></div>';
+    h += P.items.map(it => {
+      const sub = it.done && it.id === 'gdrill' ? 'тема на сегодня пройдена' : inf.sub[it.id] || '', can = !!window.ZhSessions && (it.id !== 'gdrill' || inf.gk);
+      const inner = '<span class="dot">' + (it.done ? CHECK : '') + '</span><span class="grow"><span class="qt">' + esc(it.title) + '</span>' +
+        (sub ? '<span class="qs">' + esc(sub) + '</span>' : '') + '</span>' +
+        '<span class="sub" data-k="p-' + esc(it.id) + '">' + (it.done ? 'сделано' : Math.min(it.units, it.norm) + '/' + it.norm) + '</span>';
+      const lab = esc(it.title + (sub ? ', ' + sub : '') + (it.done ? ', сделано' : ', ' + Math.min(it.units, it.norm) + ' из ' + it.norm));
+      return can ? '<button type="button" class="q' + (it.done ? ' done' : '') + '" data-act="plan" data-id="' + esc(it.id) + '" aria-label="' + lab + '">' + inner + '</button>'
+        : '<div class="q' + (it.done ? ' done' : '') + '" role="group" aria-label="' + lab + '">' + inner + '</div>';
+    }).join('');
+    if (allDone) h += '<button type="button" class="q" data-href="./talk.html"><span class="dot talk" aria-hidden="true">说</span><span class="grow"><span class="qt">Поговорить с собеседником</span>' +
+      '<span class="qs">голосом, по темам уроков</span></span></button>';
+    return h + '</section>';
   }
 
   /* ---- Путь ---- */
@@ -802,7 +805,22 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       const key = el.dataset.key, i = key.lastIndexOf(':');
       return launch('gdrill', { lesson: key.slice(0, i), topic: Number(key.slice(i + 1)), key: key });
     }
-    if (a === 'daily' || a === 'review' || a === 'tones' || a === 'build' || a === 'cloze' || a === 'match') return launch(a, {});
+    if (a === 'daily') return launch('daily', { all: el.dataset.all === '1' });
+    if (a === 'plan') {
+      const id = el.dataset.id, inf = planInfo();
+      if (id === 'gdrill') {
+        if (!inf.gk) return;
+        const i = inf.gk.lastIndexOf(':');
+        return launch('gdrill', { lesson: inf.gk.slice(0, i), topic: Number(inf.gk.slice(i + 1)), key: inf.gk });
+      }
+      if (id === 'review') {   // как блок слов занятия: очередь FSRS (просроченные, затем давно не повторённые) и новые слова урока
+        const srs = state.srs || {}, pick = (state.queue || []).filter(hz => DICT[hz]).slice(0, 6);
+        freshWords().forEach(hz => { if (pick.length < 6 && DICT[hz] && !srs[hz] && pick.indexOf(hz) < 0) pick.push(hz); });
+        return launch('review', { pick: pick });
+      }
+      return launch(id === 'phrase' ? inf.phrase : id, {});
+    }
+    if (a === 'review' || a === 'tones' || a === 'build' || a === 'cloze' || a === 'match') return launch(a, {});
     if (a === 'boss') return launch('boss', { lesson: lesson });
     if (a === 'topic') return launch('topic', { lesson: lesson, topic: topic });
     if (a === 'lesson') {

@@ -381,7 +381,11 @@
   var GAP_MS = 120000, MAX_SEC = 3600;
   function Pg() { return root.ZhProgress; }
   function tzNow() { return -new Date().getTimezoneOffset(); }
-  var EMPTY_STATE = { srs: {}, xp: 0, level: 1, levelXp: 0, nextLevelXp: 300, quests: [], lessons: {}, seals: [], due: [] };
+  /* ts событий строго растёт: session блока идёт после его последнего answer, следующий блок — после session
+     (при равном ts порядок по id случаен — ответ ушёл бы в счёт соседнего пункта плана) */
+  var lastTs = 0;
+  function tsNow() { var t = Date.now(); if (t <= lastTs) t = lastTs + 1; lastTs = t; return t; }
+  var EMPTY_STATE = { srs: {}, xp: 0, level: 1, levelXp: 0, nextLevelXp: 300, lessons: {}, seals: [], due: [] };
 
   function Session(holder, rootEl, opts) {
     var A = root.ZhApp || null;
@@ -431,8 +435,9 @@
   SP.emit = function (kind, fields) {
     this.touch();
     var P = Pg();
-    var ev = P && P.newEvent ? P.newEvent(kind, fields, Date.now(), tzNow(), 'session')
-      : Object.assign({ id: String(Math.random()), ts: Date.now(), tz: tzNow(), dev: 'session', kind: kind }, fields);
+    var ts = tsNow();
+    var ev = P && P.newEvent ? P.newEvent(kind, fields, ts, tzNow(), 'session')
+      : Object.assign({ id: String(Math.random()), ts: ts, tz: tzNow(), dev: 'session', kind: kind }, fields);
     this.events.push(ev);
     if (kind === 'answer' || kind === 'tone') this.answers++;
     try { if (typeof this.opts.record === 'function') this.opts.record(kind, fields); } catch (e) { /* запись — забота sync */ }
@@ -528,7 +533,8 @@
       this.touch();
       this.sessionDone = true;
       this.seconds = Math.min(MAX_SEC, Math.round(this.activeMs / 1000));
-      this.emit('session', { mode: this.kind, seconds: this.seconds, lesson: this.opts.lesson || this.kindLesson || null });
+      this.emit('session', { mode: this.kind, seconds: this.seconds, lesson: this.opts.lesson || this.kindLesson || null,
+        full: !(extra && extra.aborted) });   // full — блок дошёл до конца (план дня, progress.js §5)
     }
     if (canSpeak()) { try { root.speechSynthesis.cancel(); } catch (e) { /* нет */ } }
     if (this.opts.chain) { this.destroy(); this.opts.chain.next(this, !!(extra && extra.aborted)); return; }
@@ -1516,14 +1522,14 @@
       kids.push(h('div', { cls: 'zs-sec' }, [h('h3', null, ['Вернутся в повторение']), h('ul', { cls: 'zs-forgot' }, chips)]));
     }
 
-    var q0 = {};
-    (S0.quests || []).forEach(function (q) { if (q.done) q0[q.id] = 1; });
-    var qd = (S1.quests || []).filter(function (q) { return q.done && !q0[q.id]; });
+    var q0 = {}, P1 = S1.plan;
+    ((S0.plan && S0.plan.items) || []).forEach(function (q) { if (q.done) q0[q.id] = 1; });
+    var qd = ((P1 && P1.items) || []).filter(function (q) { return q.done && !q0[q.id]; });
     if (qd.length) {
       kids.push(h('div', { cls: 'zs-sec' }, qd.map(function (q) {
         var qc = h('span', { cls: 'zs-qc', 'aria-hidden': 'true' });
         qc.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
-        return h('div', { cls: 'zs-quest' }, [qc, h('span', null, ['Задание «' + q.title + '» ', h('b', null, ['+' + q.xp])])]);
+        return h('div', { cls: 'zs-quest' }, [qc, h('span', null, ['План на сегодня: «' + q.title + '» — ' + P1.done + ' из ' + P1.total + ' ', h('b', null, ['+' + P1.xp])])]);
       })));
     }
 
@@ -1556,9 +1562,15 @@
   var DAILY_NAME = { review: 'Слова', gdrill: 'Грамматика', build: 'Фразы', cloze: 'Фразы', match: 'Пары', tones: 'Тоны' };
   var DAILY_POOL = 40, DAILY_NEW = 2;
   /* план занятия на день: виды блоков по порядку (чистая функция, для тестов) */
-  function planDaily(day) {
+  var PLAN_ID = { review: 'review', gdrill: 'gdrill', build: 'phrase', cloze: 'phrase', match: 'match', tones: 'tones' };
+  /* plan — state.plan (progress.js): сделанные сегодня пункты пропускаются; всё сделано или plan нет — полный круг */
+  function planDaily(day, plan) {
     var phrase = ((day || 0) % 2) === 0 ? 'build' : 'cloze';
-    return ['review', 'gdrill', phrase, 'match', 'tones'];
+    var all = ['review', 'gdrill', phrase, 'match', 'tones'];
+    var done = {};
+    ((plan && plan.items) || []).forEach(function (it) { if (it.done) done[it.id] = 1; });
+    var left = all.filter(function (k) { return !done[PLAN_ID[k]]; });
+    return left.length ? left : all;
   }
   /* слова для блока: очередь FSRS, затем непройденные слова текущего урока (новые), затем остальные */
   function dailyPool(st, dict, fresh, n) {
@@ -1582,7 +1594,7 @@
     this.events = [];
     this.S0 = SP.replay.call(this, this.before);
     this.round = opts._round || 1;
-    this.plan = planDaily((this.S0.today || 0) + this.round - 1);
+    this.plan = planDaily((this.S0.today || 0) + this.round - 1, this.round === 1 && !opts.all ? this.S0.plan : null);
     this.bi = -1;
     this.shown = 0;
     this.skipped = 0;
@@ -1599,7 +1611,7 @@
     var n = this.plan.length - this.skipped, at = this.shown, k = this.plan[this.bi], bars = [];
     for (var i = 1; i <= n; i++) bars.push(h('i', { cls: i < at ? 'zs-on' : i === at ? 'zs-now' : null }));
     return h('div', { cls: 'zs-chain', role: 'img', 'aria-label': 'Занятие: блок ' + at + ' из ' + n },
-      [h('span', { cls: 'zs-chain-t', 'aria-hidden': 'true' }, ['Занятие · ' + (DAILY_NAME[k] || '') + ' · ' + at + '/' + n]),
+      [h('span', { cls: 'zs-chain-t', 'aria-hidden': 'true' }, [(DAILY_NAME[k] || 'Занятие') + ' · блок ' + at + ' из ' + n]),
         h('span', { cls: 'zs-chain-b', 'aria-hidden': 'true' }, bars)]);
   };
   /* собрать итоги блока и перейти к следующему; aborted — × посреди блока: сразу итог */
@@ -1690,6 +1702,8 @@
     })));
     var dict = this.dict, left = (S1.due || []).filter(function (hz) { return dict[hz]; }).length;   // только то, что есть в словаре уроков
     kids.push(h('div', { cls: 'zs-cap' }, [left ? 'Ещё ждут повторения: ' + left : 'Всё, что пора повторить, повторено']));
+    if (S1.plan) kids.push(h('div', { cls: 'zs-cap' }, ['План на сегодня: ' + S1.plan.done + ' из ' + S1.plan.total +
+      (S1.plan.done === S1.plan.total ? ' — выполнен' : '')]));
     if (this.forgot.length) {
       var FMAX = 6, chips = this.forgot.slice(0, FMAX).map(function (w) {
         return h('li', null, [h('span', { cls: 'zs-hz', lang: 'zh-CN' }, [hzOf(w)]), h('span', null, [[pyOf(w), w.ru].filter(Boolean).join(' · ')])]);

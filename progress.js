@@ -15,22 +15,15 @@
  *     надбавок; неизвестный mode — 0. «Первый в жизни ok» — у слова нет ни одного прежнего ok-ответа любого
  *     mode и в слитом seed b < 1. Потолок «3 раза в день» считает только ответы, принёсшие XP > 0.
  *  4. Пройдено (passed) — слово имеет хотя бы один ok-ответ или seed с b ≥ 1; не убывает.
- *  5. Задания дня фиксируются при ПЕРВОМ событии локального дня (состояние перед ним); если событий за
- *     today нет — строятся из итогового состояния. Прогресс — по событиям этого дня, XP — один раз.
- *     (1) «повторить»: слова с d ≤ day (просроченные и ошибочные сегодня), по (d, hz), N = min(20, их число);
- *         прогресс — сколько разных слов из этого списка получили ok за день.
- *         Если таких 0 — «выучить новые»: текущий урок = урок последнего события с полем lesson, если в нём
- *         есть непройденные слова, иначе первый по порядку words урок с непройденными; цель = min(10, непройденных),
- *         прогресс — разные слова урока с первым в жизни ok за день. Непройденных нигде нет — цель 0, не
- *         выполняется и XP не даёт.
- *     (2) «тема»: среди начатых (passed > 0) тема с минимальной прочностью, при равенстве — первая по порядку
- *         words; начатых нет — первая тема. Прогресс — число ok-ответов (не разных) по словам темы.
- *     (3) «тоны или разговор»: выполнено, если за день есть 10 ok-событий kind=tone подряд ИЛИ 3 talk_turn.
- *         Показывается вариант, который ближе к цели (variant: 'tones' | 'talk'). answer mode=tone сюда не идёт.
+ *  5. План дня (state.plan) — пункты review «Слова», gdrill «Грамматика», phrase «Фразы» (build|cloze), match «Пары»,
+ *     tones «Тоны». Событие session с mode пункта засчитывает его, если full === true (блок дошёл до конца) или за
+ *     день по пункту набрано заданий ≥ нормы (6/4/4/5/5). Задания — answer (кроме boss) и tone того же дня с прошлого
+ *     события session. Пункт даёт +20 XP один раз в день. plan = {items: [{id,title,units,norm,done}], done, total,
+ *     xp, next} (next — первый несделанный пункт или null). Прежние «Задания дня» сняты (XP прошлых дней — по плану).
  *  6. Серия: день засчитан при сумме session.seconds ≥ 120 или ≥ 10 answer. Заморозка +1 при каждом
  *     streak % 7 === 0 (максимум 2); пропущенный прошедший день тратит заморозку (серия не растёт и не рвётся),
  *     без заморозки серия = 0. Сегодня не засчитан — серия до вчера.
- *  7. week: скользящие 7 локальных дней [today-6..today] и предыдущие 7; XP задания — в его день.
+ *  7. week: скользящие 7 локальных дней [today-6..today] и предыдущие 7; XP пункта плана — в его день.
  *  8. Уровень 50 — потолок: levelXp = остаток сверх, nextLevelXp = null.
  *  9. Печати постоянны (условие хоть раз выполнялось): words100/300/600 и hsk1 отслеживаются по ходу replay;
  *     tones100 — 100 ok-событий kind=tone; talk_clean — сессия talk_turn, где у всех реплик corrected === false.
@@ -58,6 +51,12 @@
   var GRAMMAR_SEAL_TOPICS = 10;
   var XP_BASE1 = { boss: 1, tone: 1, listen: 1 };
   var WORD_XP_TIMES_PER_DAY = 3;
+  /* план дня (PRD 2026-12-02, дополнение): пункты = блоки занятия; mode события session → пункт */
+  var PLAN = [{ id: 'review', title: 'Слова' }, { id: 'gdrill', title: 'Грамматика' }, { id: 'phrase', title: 'Фразы' },
+    { id: 'match', title: 'Пары' }, { id: 'tones', title: 'Тоны' }];
+  var PLAN_OF = { review: 'review', gdrill: 'gdrill', build: 'phrase', cloze: 'phrase', match: 'match', tones: 'tones' };
+  var PLAN_NORM = { review: 6, gdrill: 4, phrase: 4, match: 5, tones: 5 };
+  var PLAN_XP = 20;
   var TALK_XP = 3, TALK_XP_DAY_CAP = 60, TONE_XP = 1, BOSS_XP = 100, BOSS_PASS = 0.8;
   var STREAK_SECONDS = 120, STREAK_ANSWERS = 10, FREEZE_EVERY = 7, FREEZE_MAX = 2;
   var DEFAULT_GOAL = 10;
@@ -248,78 +247,26 @@
     var answersByDay = new Map(), secondsByDay = new Map();
     var goal = DEFAULT_GOAL, currentLesson = null;
     var boss = new Map(), tonesOk = 0, talkSessions = new Map();
-    var questDays = new Map();
 
     function addXp(day, x) { if (x <= 0) return; xp += x; xpByDay.set(day, (xpByDay.get(day) || 0) + x); }
     function bump(map, day, x) { map.set(day, (map.get(day) || 0) + x); }
 
-    function genQuests(day) {
-      // (1) повторение или новые
-      var q1;
-      // первые 20 должных по (d, hz) без полной сортировки (genQuests зовётся на каждый день журнала)
-      var dueCount = 0, top = [];
-      srs.forEach(function (r, hz) {
-        if (r.d > day) return;
-        dueCount++;
-        var last = top.length === 20 ? top[19] : null;
-        if (last && (r.d > last[0] || (r.d === last[0] && hz > last[1]))) return;
-        var pos = top.length;
-        while (pos > 0 && (top[pos - 1][0] > r.d || (top[pos - 1][0] === r.d && top[pos - 1][1] > hz))) pos--;
-        top.splice(pos, 0, [r.d, hz]);
-        if (top.length > 20) top.pop();
-      });
-      if (dueCount) {
-        var N = top.length, list1 = top.map(function (x) { return x[1]; });
-        q1 = { id: 'review', title: 'Повторить ' + N + ' слов', target: N, xp: 30, progress: 0, done: false,
-          words: list1, _set: new Set(list1), _got: new Set() };
-      } else {
-        var L = null;
-        var cur = currentLesson != null ? idx.lessons.get(currentLesson) : null;
-        var unpassed = function (Lx) { return Lx.ids.filter(function (hz) { return !everOk.has(hz); }).length; };
-        if (cur && unpassed(cur) > 0) L = cur;
-        else idx.lessons.forEach(function (Lx) { if (!L && unpassed(Lx) > 0) L = Lx; });
-        var target = L ? Math.min(10, unpassed(L)) : 0;
-        q1 = { id: 'new', title: target ? 'Выучить ' + target + ' новых слов урока' : 'Новых слов нет',
-          target: target, xp: 30, progress: 0, done: false, lesson: L ? L.id : null, _set: L ? L.set : new Set() };
-      }
-      // (2) самая слабая начатая тема
-      var best = null, bestS = Infinity;
-      for (var i = 0; i < idx.topics.length; i++) {
-        var T = idx.topics[i], started = false;
-        for (var j = 0; j < T.ids.length && !started; j++) started = everOk.has(T.ids[j]);
-        if (!started) continue;
-        var a = avgOver(T.ids, srs, day, everOk);
-        if (a.strength < bestS) { bestS = a.strength; best = T; }
-      }
-      if (!best && idx.topics.length) best = idx.topics[0];
-      var q2 = { id: 'topic', title: '15 верных ответов по слабой теме', target: 15, xp: 30, progress: 0, done: false,
-        lesson: best ? best.lesson : null, topic: best ? best.topic : null, _set: best ? best.set : new Set() };
-      // (3) тоны или разговор
-      var q3 = { id: 'tones', title: 'Тоны: 10 верных подряд', target: 10, xp: 40, progress: 0, done: false,
-        variant: 'tones', _run: 0, _best: 0, _talk: 0 };
-      return [q1, q2, q3];
+    /* план дня: пункт засчитан, когда блок этого вида дошёл до конца (session.full === true)
+       или за день набрано заданий не меньше нормы. Задания блока = answer (кроме boss) и tone с прошлого
+       события session того же дня; относятся к виду из session.mode. */
+    var planDays = new Map(), pendDay = null, pendUnits = 0;
+    function planFor(day) {
+      var p = planDays.get(day);
+      if (!p) { p = { units: {}, done: {} }; PLAN.forEach(function (it) { p.units[it.id] = 0; p.done[it.id] = false; }); planDays.set(day, p); }
+      return p;
     }
-    function questsFor(day) {
-      var q = questDays.get(day);
-      if (!q) { q = genQuests(day); questDays.set(day, q); }
-      return q;
-    }
-    function settle(q, day) {
-      if (!q.done && q.target > 0 && q.progress >= q.target) { q.done = true; addXp(day, q.xp); }
-    }
-    function settleQ3(q, day) {
-      var tonesDone = q._best >= 10, talkDone = q._talk >= 3;
-      if (q._talk / 3 > q._best / 10) { q.variant = 'talk'; q.title = 'Разговор: 3 реплики'; q.target = 3; q.progress = Math.min(q._talk, 3); }
-      else { q.variant = 'tones'; q.title = 'Тоны: 10 верных подряд'; q.target = 10; q.progress = Math.min(q._best, 10); }
-      if (!q.done && (tonesDone || talkDone)) { q.done = true; addXp(day, q.xp); }
-    }
+    function pend(day) { if (pendDay !== day) { pendDay = day; pendUnits = 0; } pendUnits++; }
 
     // 2) остальные события по порядку
     for (var k = 0; k < list.length; k++) {
       var e = list[k];
       if (e.kind === 'srs_seed') continue;
       var day = dayOf(e.ts, isNum(e.tz) ? e.tz : 0);
-      var Q = questsFor(day);
       if (e.lesson != null && e.kind !== 'settings') currentLesson = String(e.lesson);
 
       if (e.kind === 'answer') {
@@ -360,27 +307,25 @@
         if (ok) everOk.add(hz);
         bump(answersByDay, day, 1);
 
-        if (ok) {
-          var q1 = Q[0];
-          if (q1.id === 'review') { if (q1._set.has(hz) && !q1._got.has(hz)) { q1._got.add(hz); q1.progress++; } }
-          else if (first && q1._set.has(hz)) q1.progress++;
-          settle(q1, day);
-          if (Q[1]._set.has(hz)) { Q[1].progress++; settle(Q[1], day); }
-        }
+        if (e.mode !== 'boss') pend(day);
       } else if (e.kind === 'session') {
         if (isNum(e.seconds) && e.seconds > 0) bump(secondsByDay, day, e.seconds);
+        var pid = PLAN_OF[e.mode], units = pendDay === day ? pendUnits : 0;
+        pendUnits = 0;
+        if (pid) {
+          var P = planFor(day);
+          P.units[pid] += units;
+          if (!P.done[pid] && (e.full === true || P.units[pid] >= PLAN_NORM[pid])) { P.done[pid] = true; addXp(day, PLAN_XP); }
+        }
       } else if (e.kind === 'talk_turn') {
         var talkGot = talkXpByDay.get(day) || 0, add = Math.min(TALK_XP, TALK_XP_DAY_CAP - talkGot);
         if (add > 0) { talkXpByDay.set(day, talkGot + add); addXp(day, add); }
         var sk = String(e.session), sess = talkSessions.get(sk);
         if (!sess) { sess = { clean: true }; talkSessions.set(sk, sess); }
         if (e.corrected !== false) sess.clean = false;
-        Q[2]._talk++; settleQ3(Q[2], day);
       } else if (e.kind === 'tone') {
-        var q3 = Q[2];
-        if (e.ok === true) { tonesOk++; addXp(day, TONE_XP); q3._run++; if (q3._run > q3._best) q3._best = q3._run; }
-        else q3._run = 0;
-        settleQ3(q3, day);
+        if (e.ok === true) { tonesOk++; addXp(day, TONE_XP); }
+        pend(day);
       } else if (e.kind === 'boss') {
         var lid = String(e.lesson), br = boss.get(lid) || { passed: false, best: 0 };
         var ratio = isNum(e.score) && isNum(e.total) && e.total > 0 ? e.score / e.total : 0;
@@ -467,16 +412,14 @@
     if (tonesOk >= 100) got.add('tones100');
     var seals = SEALS.filter(function (s) { return got.has(s); });
 
-    // задания сегодня
-    var todayQ = questDays.get(today) || genQuests(today);
-    var quests = todayQ.map(function (q) {
-      var o = { id: q.id, title: q.title, progress: q.progress, target: q.target, xp: q.xp, done: q.done };
-      if (q.words) o.words = q.words.slice();
-      if (q.id === 'new') o.lesson = q.lesson;
-      if (q.id === 'topic') { o.lesson = q.lesson; o.topic = q.topic; }
-      if (q.id === 'tones') o.variant = q.variant;
-      return o;
+    // план сегодня
+    var tp = planFor(today), planDone = 0;
+    var planItems = PLAN.map(function (it) {
+      if (tp.done[it.id]) planDone++;
+      return { id: it.id, title: it.title, units: tp.units[it.id], norm: PLAN_NORM[it.id], done: tp.done[it.id] };
     });
+    var plan = { items: planItems, done: planDone, total: PLAN.length, xp: PLAN_XP,
+      next: (planItems.filter(function (x) { return !x.done; })[0] || {}).id || null };
 
     var week = { xp: 0, prevXp: 0 };
     xpByDay.forEach(function (v, d) {
@@ -494,7 +437,7 @@
       xp: xp, level: lv.level, levelXp: lv.levelXp, nextLevelXp: lv.nextLevelXp,
       streak: streak, freezes: freezes,
       todayMinutes: todayMinutes, goalMinutes: goal, goalDone: todayMinutes >= goal,
-      quests: quests,
+      plan: plan,
       lessons: lessonsOut,
       grammar: { topics: grammarTopics, mastered: grammarMastered, total: grammarTotal },
       stages: stages,
