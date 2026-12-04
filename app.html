@@ -204,6 +204,16 @@
   .session{position:fixed;inset:0;z-index:10;background:var(--paper);overflow:auto;
     padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
   .session>div{max-width:480px;margin:0 auto;min-height:100%}
+  /* тема грамматики листом поверх занятия (ссылка «Тема: …» после ошибки) */
+  .tsheet{position:fixed;inset:0;z-index:12;background:var(--paper);overflow:auto;-webkit-overflow-scrolling:touch;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+  .tsheet-in{max-width:480px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:0 16px}
+  .tsheet-h{display:flex;align-items:center;gap:6px;min-height:56px;border-bottom:1px solid var(--line)}
+  .tsheet-x{flex:none;width:44px;height:44px;margin-left:-10px;border-radius:50%;display:flex;align-items:center;justify-content:center}
+  .tsheet-t{min-width:0}
+  .tsheet .gr-body{flex:1 0 auto}
+  .tsheet-f{position:sticky;bottom:0;background:var(--paper);padding:12px 0 calc(16px + env(safe-area-inset-bottom))}
+  .tsheet-f .gr-train:focus{outline:none}
 </style>
 </head>
 <body>
@@ -367,6 +377,30 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       });
     }
   }
+  /* тема грамматики поверх занятия: то же правило, схема и примеры, что в разделе «Грамматика»; занятие под листом не меняется */
+  function openTopicSheet(key, back) {
+    const box = $('#session'), root = $('#session-root'), t = grTopics().find(x => x.key === key);
+    if (!t || box.querySelector('.tsheet')) { if (back) back(); return; }
+    const g = t.g, el = document.createElement('div');
+    el.className = 'tsheet'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Тема: ' + t.ru);
+    el.innerHTML = '<div class="tsheet-in"><div class="tsheet-h"><button type="button" class="tsheet-x" data-ts="x" aria-label="Закрыть тему">' +
+      '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>' +
+      '<div class="tsheet-t"><span class="gr-cn">' + esc(t.cn) + '</span><span class="gr-ru">' + esc(t.ru) + '</span></div></div>' +
+      '<div class="gr-body">' + (g.rule ? '<p class="gr-rule">' + (ZG() ? ZG().ruleHtml(g.rule, { ruby: true }) : esc(g.rule)) + '</p>' : '') + patternHtml(g.pattern) +
+      '<div class="gr-ex">' + (Array.isArray(g.examples) ? g.examples : []).map(exHtml).join('') + '</div></div>' +
+      '<div class="tsheet-f"><button type="button" class="gr-train" data-ts="x">Вернуться к заданию</button></div></div>';
+    const close = () => {
+      document.removeEventListener('keydown', onKey, true);
+      el.remove(); root.inert = false; root.removeAttribute('inert');
+      if (back) back();
+    };
+    const onKey = ev => { if (ev.key === 'Escape') { ev.preventDefault(); ev.stopPropagation(); close(); } };
+    el.addEventListener('click', ev => { if (ev.target.closest('[data-ts="x"]')) close(); });
+    document.addEventListener('keydown', onKey, true);
+    root.inert = true; root.setAttribute('inert', '');
+    box.appendChild(el);
+    el.querySelector('.tsheet-x').focus({ preventScroll: true });
+  }
   function launch(kind, o) {
     o = o || {};
     const Z = window.ZhSessions;
@@ -379,7 +413,11 @@ const DATA = {"mode": "app", "lessons": [{"id": "audio-01", "number": 1, "title_
       const all = kind === 'review' || kind === 'tones' || kind === 'build' || kind === 'cloze' || kind === 'match' || kind === 'daily';
       const words = all ? Object.values(DICT) : lessonWords(o.lesson, kind === 'topic' || kind === 'gdrill' ? o.topic : null);
       const extra = {};
-      if (all && kind !== 'review' && kind !== 'tones' || kind === 'gdrill') { extra.sentences = SENT; extra.grammar = GRAMMAR; }
+      if (all && kind !== 'review' && kind !== 'tones' || kind === 'gdrill') {
+        extra.sentences = SENT; extra.grammar = GRAMMAR;
+        extra.gnames = {}; grTopics().forEach(t => { extra.gnames[t.key] = t.ru; });
+        extra.onTopic = (key, back) => openTopicSheet(key, back);
+      }
       if (kind === 'daily') {
         extra.all = !!o.all;
         extra.gtopics = dailyGrammarTopics().map(t => ({ key: t.key, cn: t.cn, ru: t.ru }));

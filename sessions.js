@@ -45,6 +45,10 @@
     '.zs-ex .zs-exkey{color:var(--zs-red);font-weight:600}',
     '.zs-clz ruby rt,.zs-fx ruby rt{font-size:max(11px,.4em);color:var(--zs-sub)}.zs-fx.zs-right ruby rt{color:var(--zs-bg)}',
     '.zs-exru{font-size:14px;color:var(--zs-sub)}',
+    '.zs-why{font-size:15px;line-height:1.4;color:var(--zs-ink)}',
+    '.zs .zs-tl{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;min-height:44px;max-width:100%;padding:0;border:0;background:none;font-size:15px;font-weight:600;color:var(--zs-ink);text-align:left}',
+    '.zs-tl span{text-decoration:underline;text-decoration-color:var(--zs-red);text-decoration-thickness:1.5px;text-underline-offset:4px}',
+    '.zs-tl svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}',
     '.zs-say{flex:none;width:48px;height:48px;border-radius:50%;border:1.5px solid var(--zs-ink);background:transparent;display:inline-flex;align-items:center;justify-content:center}',
     '.zs-say svg{width:22px;height:22px;stroke:var(--zs-ink);stroke-width:2;fill:none;stroke-linecap:round;stroke-linejoin:round}',
     '.zs-stage{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--zs-sub);margin-top:4px}',
@@ -189,7 +193,8 @@
     x: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     say: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 010 7M19 5a10 10 0 010 14"/></svg>',
     ok: '<svg class="zs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
-    no: '<svg class="zs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'
+    no: '<svg class="zs-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    go: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>'
   };
   var TONE_PATH = { 1: 'M6 6 H34', 2: 'M6 22 L34 6', 3: 'M6 12 Q16 28 22 22 T34 6', 4: 'M6 6 L34 22' };
   var TONE_NAME = { 1: 'Первый тон', 2: 'Второй тон', 3: 'Третий тон', 4: 'Четвёртый тон' };
@@ -415,7 +420,7 @@
     rootEl.appendChild(this.box);
     var self = this;
     this.kbd = false;
-    this.onKey = function (e) { self.kbd = true; if (e.key === 'Escape') { e.preventDefault(); self.exit(); } };
+    this.onKey = function (e) { self.kbd = true; if (e.key === 'Escape' && !self.sheetOpen) { e.preventDefault(); self.exit(); } };
     this.onPtr = function () { self.kbd = false; };
     document.addEventListener('keydown', this.onKey);
     document.addEventListener('pointerdown', this.onPtr, true);
@@ -1014,6 +1019,23 @@
     }
     return h('div', { cls: 'zs-pn ' + (ok ? 'zs-ok' : 'zs-bad'), role: 'status' }, [h('div', { cls: 'zs-pnh' }, head)].concat(kids));
   };
+  /* «почему так» после ошибки: фраза (why предложения или подсказка задания) и ссылка на тему грамматики.
+     Тему рисует оболочка (opts.onTopic) листом поверх занятия; после закрытия фокус возвращается на ссылку. */
+  SP.lessonNodes = function (t, text) {
+    var self = this, o = this.opts, out = [];
+    if (text) out.push(h('div', { cls: 'zs-why' }, [text]));
+    var name = t.g && o.gnames ? o.gnames[t.g] : '';
+    if (name && typeof o.onTopic === 'function') {
+      var b = btn('zs-tl', null, function () {
+        self.sheetOpen = true;
+        o.onTopic(t.g, function () { self.sheetOpen = false; self.touch(); try { b.focus({ preventScroll: true }); } catch (e) { /* нет фокуса */ } });
+      }, { 'data-g': t.g });
+      b.appendChild(h('span', { text: 'Тема: ' + name }));
+      b.insertAdjacentHTML('beforeend', ICON.go);
+      out.push(b);
+    }
+    return out;
+  };
   SP.footWith = function (b, panel, ok) {
     return h('div', { cls: 'zs-foot' + (panel ? ' zs-fcol ' + (ok ? 'zs-ok' : 'zs-bad') : '') }, [panel, b]);
   };
@@ -1054,7 +1076,8 @@
 
   /* --- стартеры --- */
   SP.mkBuild = function (hz, s) {
-    return { fmt: 'build', word: hz, tok: s.tok.slice(), cn: s.cn || s.tok.join(''), py: sentPy(s), ru: s.ru || '', pys: tokPinyin(s) };
+    return { fmt: 'build', word: hz, tok: s.tok.slice(), cn: s.cn || s.tok.join(''), py: sentPy(s), ru: s.ru || '', pys: tokPinyin(s),
+      why: typeof s.why === 'string' ? s.why : '', g: typeof s.g === 'string' ? s.g : '' };
   };
   SP.startBuild = function () {
     var self = this;
@@ -1179,6 +1202,8 @@
     t.py = d.tp.join(' ');
     t.fw = { hz: d.w, ru: ru };
     t.tip = typeof d.tip === 'string' ? d.tip : '';
+    t.why = '';
+    t.g = this.opts.topicKey || '';
     return t;
   };
   SP.mkClozeDrill = function (d) {
@@ -1190,13 +1215,13 @@
       return { text: x, py: allPy ? g.py(x) : '', right: x === key };
     });
     return { fmt: 'cloze', word: d.w, pre: d.cn.slice(0, i), post: d.cn.slice(i + key.length), key: key, cn: d.cn,
-      py: Array.isArray(d.tp) ? d.tp.join(' ') : '', ru: ru, tip: typeof d.tip === 'string' ? d.tip : '', opts: opts, fw: { hz: d.w, ru: ru } };
+      py: Array.isArray(d.tp) ? d.tp.join(' ') : '', ru: ru, tip: typeof d.tip === 'string' ? d.tip : '', opts: opts, fw: { hz: d.w, ru: ru }, g: this.opts.topicKey || '' };
   };
   SP.mkFix = function (d) {
     var ru = typeof d.ru === 'string' ? d.ru : '';
     if (typeof d.wrong !== 'string' || !d.wrong || d.wrong === d.cn) return null;
     var vars = shuffle([{ cn: d.cn, right: true }, { cn: d.wrong, right: false }], rngOf(this.seedOf('fix|' + d.w)));
-    return { fmt: 'fix', word: d.w, vars: vars, cn: d.cn, ru: ru, py: Array.isArray(d.tp) ? d.tp.join(' ') : '', tip: d.tip || '', fw: { hz: d.w, ru: ru } };
+    return { fmt: 'fix', word: d.w, vars: vars, cn: d.cn, ru: ru, py: Array.isArray(d.tp) ? d.tp.join(' ') : '', tip: d.tip || '', fw: { hz: d.w, ru: ru }, g: this.opts.topicKey || '' };
   };
 
   /* --- build: составь предложение --- */
@@ -1235,7 +1260,8 @@
       var nx = btn('zs-btn zs-pri', t.ok ? 'Дальше' : 'Понятно', function () { self.nextTask(); });
       panel = this.panelNode(t.ok, t.ok
         ? [h('div', { cls: 'zs-expy' }, [t.py]), tipNode]
-        : [h('div', { cls: 'zs-pcn zs-hz', lang: 'zh-CN' }, glossNodes(root.document, t.cn, {}) || [t.cn]), h('div', { cls: 'zs-expy' }, [t.py]), tipNode], t.cn);
+        : [h('div', { cls: 'zs-pcn zs-hz', lang: 'zh-CN' }, glossNodes(root.document, t.cn, {}) || [t.cn]), h('div', { cls: 'zs-expy' }, [t.py])]
+          .concat(this.lessonNodes(t, t.why || t.tip)), t.cn);
       foot = this.footWith(nx, panel, t.ok);
       focus = nx;
     }
@@ -1287,12 +1313,20 @@
     var foot, focus = null;
     if (answered) {
       var nx = btn('zs-btn zs-pri', 'Дальше', function () { self.nextTask(); });
-      foot = this.footWith(nx, this.panelNode(okChoice, [t.tip ? h('div', { cls: 'zs-exru' }, [t.tip]) : null], t.cn), okChoice);
+      foot = this.footWith(nx, this.panelNode(okChoice, okChoice ? [t.tip ? h('div', { cls: 'zs-exru' }, [t.tip]) : null]
+        : this.lessonNodes(t, t.tip || this.clozeWhy(t, t.opts[this.choice].text)), t.cn), okChoice);
       focus = nx;
     } else {
       foot = this.footWith(btn('zs-btn', 'Дальше', function () { self.nextTask(); }, { disabled: true }), null);
     }
     this.frame(this.capOf('cloze'), [h('div', { cls: 'zs-q zs-serif' }, ['Что встанет в пропуск?']), mid, grid], foot, focus);
+  };
+  /* «Пропуск» во «Фразах»: ошибка в выборе слова — показываем значения верного и выбранного слова из словаря уроков */
+  SP.clozeWhy = function (t, picked) {
+    var d = this.dict, a = d[t.key], b = d[picked];
+    function ru(w) { return w && typeof w.ru === 'string' ? w.ru.trim() : ''; }
+    if (!ru(a)) return '';
+    return t.key + ' — ' + ru(a) + (picked !== t.key && ru(b) ? '; ' + picked + ' — ' + ru(b) : '') + '.';
   };
   /* предложение с пропуском: слова до и после пропуска — с пиньинем и переводом по нажатию */
   SP.clozeLine = function (t, gap) {
@@ -1327,7 +1361,7 @@
     var foot, focus = null;
     if (answered) {
       var nx = btn('zs-btn zs-pri', 'Дальше', function () { self.nextTask(); });
-      foot = this.footWith(nx, this.panelNode(okChoice, [t.tip ? h('div', { cls: 'zs-exru' }, [t.tip]) : null], t.cn), okChoice);
+      foot = this.footWith(nx, this.panelNode(okChoice, okChoice ? [t.tip ? h('div', { cls: 'zs-exru' }, [t.tip]) : null] : this.lessonNodes(t, t.tip), t.cn), okChoice);
       focus = nx;
     } else {
       foot = this.footWith(btn('zs-btn', 'Дальше', function () { self.nextTask(); }, { disabled: true }), null);
@@ -1644,7 +1678,7 @@
     var self = this, o = this.opts, st = this.state(), dict = this.dict, fresh = o.fresh || [];
     var base = {
       kind: kind, lesson: null, topic: null, state: st, record: o.record, _before: this.before.concat(this.events),
-      sentences: o.sentences, grammar: o.grammar, limit: DAILY_N[kind] || DAILY_N.phrase,
+      sentences: o.sentences, grammar: o.grammar, gnames: o.gnames, onTopic: o.onTopic, limit: DAILY_N[kind] || DAILY_N.phrase,
       chain: { next: function (sess, ab) { self.next(sess, ab); }, strip: function () { return self.strip(); } },
       onDone: function () { self.summary(); }
     };
